@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Collega ogni record importato al contenuto WordPress da cui viene,
+     * così il comando di migrazione si può rilanciare senza duplicati.
+     */
+    public function up(): void
+    {
+        Schema::create('wordpress_imports', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedInteger('blog_id');
+            $table->unsignedBigInteger('wp_id');
+            $table->string('target_type');
+            $table->unsignedBigInteger('target_id');
+            $table->timestamps();
+
+            $table->unique(['blog_id', 'wp_id', 'target_type']);
+            $table->index(['target_type', 'target_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('wordpress_imports');
+    }
+};

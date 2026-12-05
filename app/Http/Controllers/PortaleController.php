@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ActivityArea;
 use App\Models\Association;
+use App\Models\PortalPage;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -79,12 +80,15 @@ class PortaleController extends Controller
     {
         return view('portale.progetto', [
             'memberCount' => Association::query()->where('is_published', true)->count(),
+            'page' => PortalPage::findBySlug('il-progetto'),
         ]);
     }
 
     public function privacy(): View
     {
-        return view('portale.privacy');
+        return view('portale.privacy', [
+            'page' => PortalPage::findBySlug('privacy'),
+        ]);
     }
 
     /**
