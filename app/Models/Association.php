@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Un'associazione è il "tenant" del progetto: ogni mini sito appartiene a
@@ -174,6 +176,67 @@ class Association extends Model
     public function scopeOrdered(Builder $query): void
     {
         $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    /*
+     * Aiuti per il sito pubblico.
+     */
+
+    public function url(string $section = ''): string
+    {
+        return url(trim($this->slug.'/'.$section, '/'));
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo ? Storage::disk(static::uploadsDisk())->url($this->logo) : null;
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_image ? Storage::disk(static::uploadsDisk())->url($this->cover_image) : null;
+    }
+
+    /**
+     * Sigla mostrata al posto del logo: "CAV", "AIDA", "MF" per "Misericordia Martina Franca".
+     */
+    public function initials(): string
+    {
+        $words = array_values(array_filter(
+            preg_split('/[^\pL\pN]+/u', $this->name) ?: [],
+            fn (string $word): bool => $word !== '' && ! in_array(Str::lower($word), ['di', 'del', 'della', 'dei', 'delle', 'per', 'e', 'la', 'il', 'odv', 'aps'], true),
+        ));
+
+        if ($words === []) {
+            return '?';
+        }
+
+        if (Str::length($words[0]) <= 4 && Str::upper($words[0]) === $words[0] && ! is_numeric($words[0])) {
+            return $words[0];
+        }
+
+        return Str::upper(Str::substr($words[0], 0, 1).Str::substr($words[1] ?? '', 0, 1));
+    }
+
+    /**
+     * Link alla mappa: coordinate se ci sono, altrimenti l'indirizzo.
+     */
+    public function mapUrl(): ?string
+    {
+        if ($this->latitude && $this->longitude) {
+            return "https://www.openstreetmap.org/?mlat={$this->latitude}&mlon={$this->longitude}#map=17/{$this->latitude}/{$this->longitude}";
+        }
+
+        if ($this->address) {
+            return 'https://www.openstreetmap.org/search?query='.rawurlencode($this->address.', Martina Franca');
+        }
+
+        return null;
+    }
+
+    public function telephoneHref(): ?string
+    {
+        return $this->phone ? 'tel:'.preg_replace('/[^0-9+]/', '', $this->phone) : null;
     }
 
     /**

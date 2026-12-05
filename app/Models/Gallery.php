@@ -8,6 +8,7 @@ use Database\Factories\GalleryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Album fotografico di un'associazione. La pagina "Galleria" del mini sito
@@ -67,5 +68,15 @@ class Gallery extends Model
     public function scopeOrdered(Builder $query): void
     {
         $query->orderBy('sort_order')->orderByDesc('taken_on')->orderByDesc('id');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function imageUrls(): array
+    {
+        $disk = Storage::disk(static::uploadsDisk());
+
+        return array_values(array_map(fn (string $path): string => $disk->url($path), static::filePaths($this->images)));
     }
 }

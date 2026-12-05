@@ -1,11 +1,279 @@
 @import 'tailwindcss';
 
+/* Font ospitati in locale (niente richieste a Google Fonts, meglio per il GDPR). */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/public-sans/wght.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+@custom-variant no-js (.no-js &);
+
+/*
+| Palette della proposta grafica approvata: fondo pietra, inchiostro,
+| rosso e blu. Unica per tutto il sito: le associazioni non cambiano colori.
+*/
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-pietra: #F5F2EC;
+    --color-pietra-scura: #E8E2D6;
+    --color-sabbia: #D9D2C3;
+    --color-linea: #E2DDD3;
+    --color-bordo: #CFC8BA;
+    --color-inchiostro: #17202B;
+    --color-ardesia: #3A4350;
+    --color-grigio: #5A6370;
+    --color-rosso: #B8361F;
+    --color-rosso-scuro: #962C19;
+    --color-blu: #1F3A5F;
+    --color-blu-chiaro: #D3DCE8;
+    --color-ocra: #E0A21B;
+    --color-notte: #2E3946;
+    --color-nebbia: #B9BEC6;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-padding-top: 5rem;
+    }
+
+    body {
+        @apply bg-pietra text-inchiostro font-sans antialiased;
+        font-size: 1.0625rem;
+        line-height: 1.55;
+    }
+
+    a {
+        @apply decoration-1 underline-offset-[3px];
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-blu);
+        outline-offset: 2px;
+    }
+
+    /* Le sezioni a fondo scuro usano un contorno chiaro. */
+    .su-scuro :focus-visible {
+        outline-color: #FFFFFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@utility pulsante {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold no-underline transition-colors;
+}
+
+@layer components {
+    .contenitore {
+        @apply mx-auto w-full max-w-[77.5rem] px-5 sm:px-6;
+    }
+
+    .titolo-display {
+        @apply font-display font-extrabold tracking-[-0.02em];
+        font-variation-settings: 'opsz' 96;
+    }
+
+    .occhiello {
+        @apply text-sm font-semibold uppercase tracking-[0.08em] text-rosso;
+    }
+
+    .pulsante-pieno {
+        @apply pulsante bg-inchiostro text-white hover:bg-blu;
+    }
+
+    .pulsante-rosso {
+        @apply pulsante bg-rosso text-white hover:bg-rosso-scuro;
+    }
+
+    .pulsante-bordo {
+        @apply pulsante border-[1.5px] border-inchiostro text-inchiostro hover:bg-inchiostro hover:text-white;
+    }
+
+    .scheda {
+        @apply rounded-[1.125rem] border border-linea bg-white;
+    }
+
+    /* Campi dei moduli */
+    .campo-etichetta {
+        @apply flex flex-col gap-1.5 text-sm font-semibold;
+    }
+
+    .campo-input {
+        @apply min-h-12 w-full rounded-[0.625rem] border border-bordo bg-white px-3 text-base font-normal text-inchiostro;
+    }
+
+    .campo-input:focus {
+        @apply border-blu;
+        outline: 2px solid var(--color-blu);
+        outline-offset: 0;
+    }
+
+    .campo-errore {
+        @apply text-sm font-medium text-rosso;
+    }
+
+    /* Testo libero scritto dalle associazioni (editor del pannello). */
+    .testo {
+        @apply text-ardesia;
+        max-width: 68ch;
+    }
+
+    .testo > * + * {
+        margin-top: 1em;
+    }
+
+    .testo h2,
+    .testo h3,
+    .testo h4 {
+        @apply font-display font-bold text-inchiostro;
+        line-height: 1.2;
+        margin-top: 1.6em;
+    }
+
+    .testo h2 { font-size: 1.6rem; }
+    .testo h3 { font-size: 1.3rem; }
+    .testo h4 { font-size: 1.1rem; }
+
+    .testo a {
+        @apply font-medium text-blu underline;
+    }
+
+    .testo a:hover {
+        @apply text-rosso;
+    }
+
+    .testo strong {
+        @apply font-semibold text-inchiostro;
+    }
+
+    .testo ul,
+    .testo ol {
+        padding-left: 1.4em;
+    }
+
+    .testo ul { list-style: disc; }
+    .testo ol { list-style: decimal; }
+
+    .testo li + li {
+        margin-top: 0.35em;
+    }
+
+    .testo li::marker {
+        @apply text-rosso;
+    }
+
+    .testo blockquote {
+        @apply border-y border-linea py-4 font-display text-xl font-semibold text-inchiostro;
+    }
+
+    .testo img,
+    .testo figure {
+        @apply h-auto max-w-full rounded-2xl;
+    }
+
+    .testo figcaption {
+        @apply mt-2 text-sm text-grigio;
+    }
+
+    .testo table {
+        @apply block w-full overflow-x-auto text-base;
+        border-collapse: collapse;
+    }
+
+    .testo th,
+    .testo td {
+        @apply border border-linea px-3 py-2 text-left align-top;
+    }
+
+    .testo hr {
+        @apply border-linea;
+    }
+
+    .testo iframe {
+        @apply aspect-video h-auto w-full rounded-2xl;
+    }
+}
+
+/* Il pannello del menu si chiude da solo se manca JavaScript: vedi menu.blade.php. */
+[x-cloak] {
+    display: none !important;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Menu principale
+|--------------------------------------------------------------------------
+|
+| Sotto i 1280 px il menu è un pannello che si apre sotto l'intestazione
+| (che resta visibile, con il pulsante "Chiudi"). Il pannello è chiuso per
+| impostazione predefinita: si apre solo quando lo script aggiunge la classe
+| .menu-aperto. Senza JavaScript (.no-js) le voci si vedono in riga sotto
+| il logo, quindi la pagina non resta mai coperta.
+|
+*/
+
+.menu-pannello {
+    display: none;
+}
+
+.menu-aperto .menu-pannello {
+    position: fixed;
+    inset: var(--menu-top, 4.5rem) 0 0 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-pietra);
+    border-top: 1px solid var(--color-linea);
+    animation: menu-entra 160ms ease-out;
+}
+
+@keyframes menu-entra {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.no-js .menu-pannello {
+    display: block;
+    flex-basis: 100%;
+}
+
+.no-js .menu-pulsante {
+    display: none;
+}
+
+/* Solo html: bloccare anche body romperebbe l'intestazione "sticky". */
+html.menu-bloccato {
+    overflow: hidden;
+}
+
+@media (min-width: 80rem) {
+    .menu-pannello,
+    .menu-aperto .menu-pannello,
+    .no-js .menu-pannello {
+        position: static;
+        display: block;
+        flex-basis: auto;
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        animation: none;
+    }
+
+    .menu-pulsante {
+        display: none;
+    }
 }
