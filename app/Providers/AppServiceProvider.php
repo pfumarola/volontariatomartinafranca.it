@@ -5,7 +5,10 @@ namespace App\Providers;
 use App\Http\Responses\LoginResponse;
 use App\Support\CurrentAssociation;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,5 +22,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        // Moduli pubblici: al massimo 5 invii al minuto e 20 al giorno per IP.
+        RateLimiter::for('moduli', fn (Request $request): array => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perDay(20)->by($request->ip()),
+        ]);
     }
 }

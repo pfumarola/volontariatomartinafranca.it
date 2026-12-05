@@ -25,4 +25,33 @@ return [
         'iscrivi-la-tua-associazione', 'iscriviti-ad-una-associazione',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Slug riservati dentro un mini sito
+    |--------------------------------------------------------------------------
+    |
+    | Articoli e pagine libere vivono su /{associazione}/{slug}, come oggi su
+    | WordPress. Questi slug sono le sezioni fisse del mini sito e non
+    | possono essere usati da un articolo o da una pagina.
+    |
+    */
+
+    'reserved_content_slugs' => [
+        'chi-siamo', 'eventi', 'notizie', 'galleria', 'documenti', 'contatti',
+        'diventa-volontario', 'category', 'tag', 'page', 'feed', 'cerca',
+        'wp-admin', 'wp-content', 'wp-login',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Email del CAV
+    |--------------------------------------------------------------------------
+    |
+    | Riceve una copia di ogni richiesta dai moduli pubblici
+    | (aspiranti volontari, iscrizione associazioni, contatti).
+    |
+    */
+
+    'cav_email' => env('CAV_EMAIL'),
+
 ];

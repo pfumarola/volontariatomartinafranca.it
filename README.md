@@ -40,6 +40,31 @@ portato al pannello giusto.
 **Slug riservati.** Gli slug delle associazioni non possono coincidere con
 percorsi del portale o di sistema: elenco in `config/associations.php`.
 
+## Contenuti e moduli (fase 2)
+
+| Contenuto | Tabella | Note |
+|---|---|---|
+| Scheda associazione | `associations` | ambito, logo, copertina, contatti, coordinate; "Chi siamo" e "Contatti" del mini sito vengono da qui |
+| Notizie ed eventi | `posts` | `type` notizia/evento; data e luogo dell'evento (`event_*`) distinti da `published_at` |
+| Pagine libere | `pages` | es. "Biblioteca"; slug unico insieme agli articoli (`/{associazione}/{slug}`) |
+| Documenti | `documents` | dimensione e tipo letti dal file |
+| Galleria | `galleries` | album di foto; la pagina Galleria userà anche le foto degli articoli |
+| Richieste | `contact_requests` | aspiranti volontari, iscrizione associazioni, messaggi |
+
+- **Elenco pubblico**: `Association::visibleInDirectory()` mostra solo le
+  associazioni pubblicate con almeno un contenuto pubblicato, oppure con
+  "Mostra sempre nell'elenco" attivo.
+- **Eventi**: `Post::published()->upcoming()` / `->past()` ordinano per data
+  dell'evento, non di pubblicazione.
+- **File**: disco `public`, cartella `associazioni/{id}/...`; i file sostituiti
+  o eliminati vengono cancellati (`HasUploadedFiles`).
+- **Moduli pubblici** (grafica provvisoria):
+  `/iscriviti-ad-una-associazione` (con `?associazione=slug` per preselezionare),
+  `/iscrivi-la-tua-associazione`, `/contatti`, `/{associazione}/contatti`.
+  Salvano la richiesta, mandano un'email all'associazione scelta e a
+  `CAV_EMAIL`, hanno un campo trappola anti-bot e un limite di 5 invii al
+  minuto per IP.
+
 ## Sviluppo locale
 
 ```bash
@@ -48,6 +73,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link
 php artisan serve
 ```
 
@@ -75,7 +101,9 @@ Gli stessi controlli girano su GitHub Actions a ogni pull request.
   `composer install --no-dev --optimize-autoloader`,
   `php artisan migrate --force`, `php artisan optimize`
   (gli asset di Filament si pubblicano da soli con `composer install`).
-- Primo accesso: `php artisan app:crea-super-admin`.
+- Primo accesso: `php artisan app:crea-super-admin` e, una volta sola,
+  `php artisan storage:link` (immagini e documenti caricati).
+- In `.env`: `CAV_EMAIL` (riceve le richieste dei moduli) e i dati SMTP.
 - Operazione pianificata ogni minuto: `php artisan schedule:run`;
   code con driver `database` (`php artisan queue:work --stop-when-empty`
   dalla stessa operazione pianificata).
