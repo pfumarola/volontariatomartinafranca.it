@@ -2,9 +2,8 @@
 
 namespace App\Filament\Admin\Resources\Associations\Schemas;
 
+use App\Filament\Support\AssociationProfileFields;
 use App\Models\Association;
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -50,32 +49,17 @@ class AssociationForm
                         Toggle::make('is_published')
                             ->label('Pubblicata')
                             ->helperText('Le associazioni non pubblicate non compaiono nel portale.'),
+                        Toggle::make('always_visible')
+                            ->label('Mostra sempre nell\'elenco')
+                            ->helperText('Di norma un\'associazione compare nell\'elenco solo quando ha pubblicato almeno un contenuto.'),
                         TextInput::make('sort_order')
                             ->label('Ordine')
                             ->numeric()
                             ->minValue(0)
                             ->default(0),
                     ]),
-                Section::make('Presentazione')
-                    ->collapsible()
-                    ->schema([
-                        Textarea::make('short_description')
-                            ->label('Descrizione breve')
-                            ->rows(3)
-                            ->maxLength(500),
-                        RichEditor::make('about')
-                            ->label('Chi siamo'),
-                    ]),
-                Section::make('Contatti')
-                    ->collapsible()
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('address')->label('Indirizzo')->maxLength(255),
-                        TextInput::make('phone')->label('Telefono')->tel()->maxLength(255),
-                        TextInput::make('email')->label('Email')->email()->maxLength(255),
-                        TextInput::make('website')->label('Sito web')->url()->maxLength(255),
-                        TextInput::make('facebook_url')->label('Pagina Facebook')->url()->maxLength(255),
-                    ]),
+                AssociationProfileFields::presentation(),
+                AssociationProfileFields::contacts(),
             ]);
     }
 }
