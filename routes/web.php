@@ -2,19 +2,34 @@
 
 use App\Enums\ContactRequestType;
 use App\Http\Controllers\ContactRequestController;
+use App\Http\Controllers\MiniSitoController;
+use App\Http\Controllers\PortaleController;
+use App\Http\Middleware\ResolveMiniSito;
+use App\Models\Association;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| Portale
+|--------------------------------------------------------------------------
+|
+| Stessi indirizzi del sito WordPress attuale.
+|
+*/
+
+Route::get('/', [PortaleController::class, 'home'])->name('home');
+Route::get('il-progetto', [PortaleController::class, 'progetto'])->name('progetto');
+Route::get('le-associazioni', [PortaleController::class, 'associazioni'])->name('associazioni');
+Route::get('eventi', [PortaleController::class, 'eventi'])->name('eventi');
+Route::get('privacy', [PortaleController::class, 'privacy'])->name('privacy');
+Route::permanentRedirect('category/eventi', '/eventi');
 
 /*
 |--------------------------------------------------------------------------
 | Moduli pubblici
 |--------------------------------------------------------------------------
 |
-| Stessi indirizzi del sito WordPress dove esistevano. L'invio è limitato
-| (vedi RateLimiter "moduli" in AppServiceProvider).
+| L'invio è limitato (vedi RateLimiter "moduli" in AppServiceProvider).
 |
 */
 
@@ -35,12 +50,44 @@ foreach ($forms as $path => $type) {
         ->name("moduli.{$type->value}.invia");
 }
 
-// Contatti del mini sito: il messaggio va all'associazione e al CAV.
-Route::get('{association}/contatti', [ContactRequestController::class, 'create'])
-    ->defaults('type', ContactRequestType::Contact->value)
-    ->name('associazione.contatti');
+/*
+|--------------------------------------------------------------------------
+| Mini siti delle associazioni: /{associazione}/...
+|--------------------------------------------------------------------------
+|
+| Lo slug non può essere uno di quelli riservati (pannelli, portale,
+| sistema), così queste rotte non coprono mai /admin, /gestione, ecc.
+|
+*/
 
-Route::post('{association}/contatti', [ContactRequestController::class, 'store'])
-    ->defaults('type', ContactRequestType::Contact->value)
-    ->middleware('throttle:moduli')
-    ->name('associazione.contatti.invia');
+$reserved = implode('|', array_map(fn (string $slug): string => preg_quote($slug, '#'), config('associations.reserved_slugs')));
+
+Route::prefix('{association}')
+    ->where(['association' => "(?!(?:{$reserved})(?:/|$))[a-z0-9][a-z0-9-]*"])
+    ->middleware(ResolveMiniSito::class)
+    ->name('associazione.')
+    ->group(function (): void {
+        Route::get('/', [MiniSitoController::class, 'home'])->name('home');
+        Route::get('chi-siamo', [MiniSitoController::class, 'chiSiamo'])->name('chi-siamo');
+        Route::get('eventi', [MiniSitoController::class, 'eventi'])->name('eventi');
+        Route::get('galleria', [MiniSitoController::class, 'galleria'])->name('galleria');
+        Route::get('documenti', [MiniSitoController::class, 'documenti'])->name('documenti');
+
+        // Il messaggio va all'associazione e al CAV.
+        Route::get('contatti', [ContactRequestController::class, 'create'])
+            ->defaults('type', ContactRequestType::Contact->value)
+            ->name('contatti');
+
+        Route::post('contatti', [ContactRequestController::class, 'store'])
+            ->defaults('type', ContactRequestType::Contact->value)
+            ->middleware('throttle:moduli')
+            ->name('contatti.invia');
+
+        // Vecchio archivio WordPress della categoria "eventi".
+        Route::get('category/eventi', fn (Association $association) => redirect($association->url('eventi'), 301));
+
+        // Articoli e pagine libere, come su WordPress.
+        Route::get('{slug}', [MiniSitoController::class, 'contenuto'])
+            ->where('slug', '[A-Za-z0-9][A-Za-z0-9_-]*')
+            ->name('contenuto');
+    });

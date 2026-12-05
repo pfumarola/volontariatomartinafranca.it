@@ -1,0 +1,30 @@
+@props(['title' => null, 'description' => null, 'image' => null])
+@php
+    $here = rtrim(request()->url(), '/');
+    $items = collect([
+        ['label' => 'Il progetto', 'url' => route('progetto')],
+        ['label' => 'Associazioni', 'url' => route('associazioni')],
+        ['label' => 'Eventi', 'url' => route('eventi')],
+        ['label' => 'Iscrivi la tua associazione', 'url' => route('moduli.iscrizione-associazione')],
+        ['label' => 'Contatti', 'url' => route('moduli.contatto')],
+    ])->map(fn (array $item) => $item + ['active' => rtrim($item['url'], '/') === $here])->all();
+@endphp
+<x-layouts.base :title="$title" :description="$description" :image="$image">
+    <x-sito.intestazione :items="$items" label="Principale" cta="Diventa volontario" :cta-url="route('moduli.volontario')">
+        <x-slot:brand>
+            <a href="{{ route('home') }}" class="flex min-h-12 min-w-0 items-center gap-2.5 no-underline sm:gap-3" @if ($here === rtrim(route('home'), '/')) aria-current="page" @endif>
+                <x-sito.marchio class="text-inchiostro" />
+                <span class="flex flex-col leading-[1.1]">
+                    <span class="font-display text-[1.0625rem] font-extrabold sm:text-[1.1875rem]">{{ config('portale.nome') }}</span>
+                    <span class="text-[0.8125rem] text-grigio">{{ config('portale.luogo') }}</span>
+                </span>
+            </a>
+        </x-slot:brand>
+    </x-sito.intestazione>
+
+    <main id="contenuto" class="flex-1">
+        {{ $slot }}
+    </main>
+
+    <x-sito.piede-portale />
+</x-layouts.base>

@@ -1,30 +1,16 @@
-<x-layouts.modulo title="Diventa volontario">
-    <p class="intro">
-        Vuoi dedicare un po' del tuo tempo agli altri? Lasciaci i tuoi recapiti e,
-        se vuoi, scegli l'associazione che ti interessa: ti ricontatteranno loro o il CAV.
-    </p>
-
-    <form method="post" action="{{ route('moduli.volontario.invia') }}" novalidate>
-        @include('moduli._campi-comuni')
-
-        <div class="campo">
-            <label for="association_id">Associazione</label>
-            <select id="association_id" name="association_id">
-                <option value="">Nessuna preferenza: consigliatemi voi</option>
-                @foreach ($associations as $item)
-                    <option value="{{ $item->id }}" @selected((string) old('association_id', $selectedAssociationId) === (string) $item->id)>{{ $item->name }}</option>
-                @endforeach
-            </select>
-            @error('association_id') <p class="errore">{{ $message }}</p> @enderror
+<x-layouts.portale title="Diventa volontario" description="Lascia i tuoi recapiti e scegli un'associazione: ti ricontatteranno per conoscerti.">
+    <section id="volontario" class="su-scuro bg-rosso text-white">
+        <div class="contenitore grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
+            <div>
+                <p class="mb-3 text-sm font-semibold tracking-[0.08em] uppercase">Diventa volontario</p>
+                <h1 class="titolo-display text-[2.5rem] leading-[1.02] text-balance sm:text-[3.5rem]">Hai qualche ora libera? C'è chi la aspetta.</h1>
+                <p class="mt-5 max-w-[40ch] text-lg">Lasciaci i tuoi recapiti e, se vuoi, scegli l'associazione che ti interessa: ti ricontatteranno loro o il {{ config('portale.cav.nome') }}.</p>
+                <p class="mt-4 max-w-[40ch]">Non sai da dove cominciare? <a href="{{ route('associazioni') }}" class="font-semibold text-white">Guarda le associazioni</a> o lascia la scelta a noi.</p>
+            </div>
+            <div class="flex flex-col gap-4">
+                <x-sito.esito class="bg-white text-inchiostro [&_svg]:text-blu" />
+                @include('moduli._volontario-form')
+            </div>
         </div>
-
-        <div class="campo">
-            <label for="message">Qualcosa su di te</label>
-            <textarea id="message" name="message" rows="5" maxlength="5000">{{ old('message') }}</textarea>
-            <p class="aiuto">Facoltativo: disponibilità, interessi, competenze.</p>
-            @error('message') <p class="errore">{{ $message }}</p> @enderror
-        </div>
-
-        @include('moduli._consenso')
-    </form>
-</x-layouts.modulo>
+    </section>
+</x-layouts.portale>

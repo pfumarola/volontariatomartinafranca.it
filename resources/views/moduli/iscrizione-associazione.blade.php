@@ -1,24 +1,18 @@
-<x-layouts.modulo title="Iscrivi la tua associazione">
-    <p class="intro">
-        La tua associazione opera a Martina Franca e vuole far parte della rete?
-        Compila il modulo: il CAV ti ricontatterà per attivare il vostro mini sito.
-    </p>
+<x-layouts.portale title="Iscrivi la tua associazione">
+    <x-sito.titolo-pagina title="Iscrivi la tua associazione" eyebrow="Entra nella rete">
+        La tua associazione opera a Martina Franca e vuole far parte della rete? Compila il modulo: il {{ config('portale.cav.nome') }} ti ricontatterà per attivare il vostro spazio sul sito.
+    </x-sito.titolo-pagina>
 
-    <form method="post" action="{{ route('moduli.iscrizione-associazione.invia') }}" novalidate>
-        @include('moduli._campi-comuni')
-
-        <div class="campo">
-            <label for="association_name">Nome dell'associazione *</label>
-            <input type="text" id="association_name" name="association_name" value="{{ old('association_name') }}" required maxlength="255">
-            @error('association_name') <p class="errore">{{ $message }}</p> @enderror
+    <div class="contenitore pb-16 sm:pb-20">
+        <div class="max-w-3xl">
+            <x-sito.esito class="mb-6" />
+            <form method="post" action="{{ route('moduli.iscrizione-associazione.invia') }}" novalidate class="grid gap-4 rounded-[1.25rem] border border-linea bg-white p-5 sm:grid-cols-2 sm:p-7">
+                @include('moduli._campi-comuni')
+                <x-sito.campo name="association_name" label="Nome dell'associazione" required maxlength="255" />
+                <x-sito.campo name="message" type="textarea" label="Messaggio" :rows="5" maxlength="5000" full
+                    help="Di cosa vi occupate, da quanto tempo, come vi si può trovare." />
+                @include('moduli._consenso')
+            </form>
         </div>
-
-        <div class="campo">
-            <label for="message">Messaggio</label>
-            <textarea id="message" name="message" rows="5" maxlength="5000">{{ old('message') }}</textarea>
-            @error('message') <p class="errore">{{ $message }}</p> @enderror
-        </div>
-
-        @include('moduli._consenso')
-    </form>
-</x-layouts.modulo>
+    </div>
+</x-layouts.portale>
