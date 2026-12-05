@@ -10,10 +10,13 @@ use App\Models\Page;
 use App\Models\PortalPage;
 use App\Models\Post;
 use App\Models\Redirect;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -93,6 +96,38 @@ class ImportaWordpressTest extends TestCase
         $this->assertSame(1, Page::withoutAssociationScope()->count());
     }
 
+    public function test_imports_accounts_and_keeps_wordpress_passwords(): void
+    {
+        $this->artisan('migrazione:wordpress', ['--uploads' => $this->uploads])->assertSuccessful();
+        $this->artisan('migrazione:wordpress', ['--uploads' => $this->uploads])->assertSuccessful();
+
+        $this->assertSame(2, User::query()->count());
+        $this->assertDatabaseMissing('users', ['email' => 'clone@example.org']);
+
+        $admin = User::query()->where('email', 'web@example.org')->sole();
+        $this->assertTrue($admin->isSuperAdmin());
+
+        $editor = User::query()->where('email', 'editor@example.org')->sole();
+        $this->assertFalse($editor->isSuperAdmin());
+        $this->assertSame(['aida'], $editor->associations()->pluck('slug')->all());
+        $this->assertSame('Editor AIDA', $editor->name);
+
+        // Password sbagliata: niente; quella di WordPress: dentro e ri-hash.
+        $this->assertFalse(Auth::attempt(['email' => 'editor@example.org', 'password' => 'sbagliata']));
+        $this->assertTrue(Auth::attempt(['email' => 'editor@example.org', 'password' => 'segreto-123']));
+
+        $editor->refresh();
+        $this->assertNull($editor->legacy_password);
+        $this->assertTrue(Hash::check('segreto-123', $editor->password));
+
+        $this->assertTrue(Auth::attempt(['email' => 'web@example.org', 'password' => 'vecchia-admin']));
+
+        // Un nuovo giro non rimette la vecchia password a chi è già entrato.
+        $this->artisan('migrazione:wordpress', ['--uploads' => $this->uploads])->assertSuccessful();
+        $this->assertNull($editor->refresh()->legacy_password);
+        $this->assertTrue(Hash::check('segreto-123', $editor->password));
+    }
+
     public function test_old_addresses_redirect_to_the_new_ones(): void
     {
         $this->artisan('migrazione:wordpress', ['--uploads' => $this->uploads])->assertSuccessful();
@@ -146,6 +181,17 @@ class ImportaWordpressTest extends TestCase
             $t->string('path');
             $t->integer('deleted')->default(0);
         });
+
+        $schema->create('wp_users', function (Blueprint $t) {
+            $t->integer('ID');
+            $t->string('user_login');
+            $t->string('user_email');
+            $t->string('user_pass');
+            $t->string('display_name')->default('');
+            $t->integer('user_status')->default(0);
+        });
+        $schema->create('wp_usermeta', fn (Blueprint $t) => [$t->integer('user_id'), $t->string('meta_key'), $t->longText('meta_value')]);
+        $schema->create('wp_sitemeta', fn (Blueprint $t) => [$t->string('meta_key'), $t->longText('meta_value')]);
 
         foreach (['wp_', 'wp_2_', 'wp_3_'] as $p) {
             $schema->create("{$p}options", function (Blueprint $t) {
@@ -227,6 +273,19 @@ Secondo paragrafo.[/vc_column_text][/vc_column][/vc_row]'],
         $db->table('wp_2_terms')->insert(['term_id' => 1, 'name' => 'Eventi', 'slug' => 'eventi']);
         $db->table('wp_2_term_taxonomy')->insert(['term_taxonomy_id' => 1, 'term_id' => 1, 'taxonomy' => 'category']);
         $db->table('wp_2_term_relationships')->insert(['object_id' => 459, 'term_taxonomy_id' => 1]);
+
+        // Account: super admin, editor di AIDA, editor solo del sito modello.
+        $this->inserisci('wp_users', [
+            ['ID' => 1, 'user_login' => 'webmaster', 'user_email' => 'web@example.org', 'user_pass' => '$wp'.password_hash(base64_encode(hash_hmac('sha384', 'vecchia-admin', 'wp-sha384', true)), PASSWORD_BCRYPT)],
+            ['ID' => 14, 'user_login' => 'editoraida', 'user_email' => 'Editor@Example.org', 'user_pass' => '$P$BabcdefghasI5XppCp8lRCKZrf1OWD.', 'display_name' => 'Editor AIDA'],
+            ['ID' => 30, 'user_login' => 'editorclone', 'user_email' => 'clone@example.org', 'user_pass' => '$P$Bxxxxxxxx'],
+        ]);
+        $this->inserisci('wp_usermeta', [
+            ['user_id' => 1, 'meta_key' => 'wp_capabilities', 'meta_value' => serialize(['administrator' => true])],
+            ['user_id' => 14, 'meta_key' => 'wp_2_capabilities', 'meta_value' => serialize(['editor' => true])],
+            ['user_id' => 30, 'meta_key' => 'wp_3_capabilities', 'meta_value' => serialize(['editor' => true])],
+        ]);
+        $db->table('wp_sitemeta')->insert(['meta_key' => 'site_admins', 'meta_value' => serialize(['webmaster'])]);
 
         // Sito modello (escluso)
         $db->table('wp_3_options')->insert(['option_name' => 'blogname', 'option_value' => 'Mini Sito Clone']);

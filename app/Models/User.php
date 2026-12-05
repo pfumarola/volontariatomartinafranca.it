@@ -36,6 +36,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
      */
     protected $hidden = [
         'password',
+        'legacy_password',
         'remember_token',
     ];
 

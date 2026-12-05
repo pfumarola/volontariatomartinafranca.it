@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\ActivityArea;
+use App\Enums\AssociationRole;
 use App\Enums\PostType;
 use App\Enums\PublicationStatus;
 use App\Models\Association;
@@ -12,6 +13,7 @@ use App\Models\Page;
 use App\Models\PortalPage;
 use App\Models\Post;
 use App\Models\Redirect;
+use App\Models\User;
 use App\Support\Wordpress\ContenutoConvertito;
 use App\Support\Wordpress\Convertitore;
 use App\Support\Wordpress\Media;
@@ -29,8 +31,9 @@ use Throwable;
  *
  * Si può rilanciare quante volte serve: ogni record importato è collegato
  * al contenuto WordPress di origine (tabella wordpress_imports), quindi un
- * secondo giro aggiorna invece di duplicare. Non legge utenti, password né
- * invii dei moduli. Vedi docs/migrazione-wordpress.md.
+ * secondo giro aggiorna invece di duplicare. Degli account porta nome, email,
+ * ruolo e hash della password; non legge mai gli invii dei moduli.
+ * Vedi docs/migrazione-wordpress.md.
  */
 class ImportaWordpress extends Command
 {
@@ -38,6 +41,7 @@ class ImportaWordpress extends Command
         {--uploads= : Cartella "uploads" del vecchio sito (predefinita: WP_UPLOADS_PATH)}
         {--solo=* : Importa solo queste associazioni (slug del mini sito)}
         {--senza-file : Non copia i file: utile per una prima prova e per avere l\'elenco dei file necessari}
+        {--senza-utenti : Non importa gli account}
         {--connessione=wordpress : Connessione al database WordPress}';
 
     protected $description = 'Importa associazioni, pagine, articoli, documenti, gallerie e media dal vecchio WordPress';
@@ -121,6 +125,10 @@ class ImportaWordpress extends Command
 
         foreach ($daImportare as $blog => $slug) {
             $this->components->task("{$slug}", fn () => $this->importaSito($blog, $slug));
+        }
+
+        if (! $this->option('senza-utenti')) {
+            $this->components->task('account', fn () => $this->importaUtenti());
         }
 
         $this->salvaRedirect();
@@ -406,6 +414,93 @@ class ImportaWordpress extends Command
             ]);
 
             $this->conta($association->slug, 'documenti');
+        }
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Account
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Super admin del network => super admin; editor o amministratori di un
+     * mini sito => editor di quell'associazione. Gli altri (es. solo sul sito
+     * modello) vengono saltati. La password resta quella di WordPress finché
+     * l'utente non entra la prima volta (vedi App\Auth\UtentiProvider).
+     */
+    protected function importaUtenti(): void
+    {
+        $superAdmin = $this->wp->superAdmin();
+        $associazioni = Association::query()->whereIn('slug', $this->siti)->pluck('id', 'slug');
+
+        foreach ($this->wp->utenti() as $utente) {
+            $email = mb_strtolower(trim($utente->user_email));
+            $admin = in_array($utente->user_login, $superAdmin, true);
+            $collegate = [];
+
+            // Il super admin vede già tutte le associazioni.
+            foreach ($admin ? [] : $utente->ruoli as $blog => $ruoli) {
+                $slug = $this->siti[$blog] ?? null;
+
+                if ($slug && isset($associazioni[$slug]) && array_intersect($ruoli, ['administrator', 'editor', 'author'])) {
+                    $collegate[] = $associazioni[$slug];
+                }
+            }
+
+            if (! $admin && $collegate === []) {
+                $this->avvisi[] = "account {$utente->user_login}: nessuna associazione importata collegata, saltato.";
+
+                continue;
+            }
+
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->avvisi[] = "account {$utente->user_login}: email non valida, saltato.";
+
+                continue;
+            }
+
+            $user = $this->trova(0, $utente->ID, User::class);
+            $nuovo = false;
+
+            if (! $user) {
+                $user = User::query()->where('email', $email)->first();
+
+                if ($user) {
+                    $this->avvisi[] = "account {$utente->user_login}: esisteva già con la stessa email, password lasciata com'era.";
+                } else {
+                    $user = new User;
+                    $nuovo = true;
+                }
+            }
+
+            $user->fill([
+                'name' => $this->testoSemplice($utente->display_name) ?: $utente->user_login,
+                'email' => $email,
+            ]);
+
+            // La password WordPress si porta solo finché l'utente non ne ha una nuova.
+            if ($nuovo) {
+                // Password di Laravel casuale: si entra con quella di WordPress.
+                $user->forceFill(['password' => Str::random(40)]);
+            }
+
+            if ($nuovo || $user->legacy_password !== null) {
+                $user->forceFill(['legacy_password' => $utente->user_pass]);
+            }
+
+            if ($admin) {
+                $user->forceFill(['is_super_admin' => true]);
+            }
+
+            $user->save();
+            $this->ricorda(0, $utente->ID, $user);
+
+            $user->associations()->syncWithoutDetaching(
+                collect($collegate)->mapWithKeys(fn (int $id) => [$id => ['role' => AssociationRole::Editor->value]])->all(),
+            );
+
+            $this->conta('account', $admin ? 'super admin' : 'editor');
         }
     }
 
@@ -787,6 +882,9 @@ class ImportaWordpress extends Command
         $disco->put('migrazione/redirect.csv', $csv);
         $disco->put('migrazione/file-necessari.txt', implode("\n", array_keys($this->media->necessari))."\n");
 
+        $account = $this->conteggi['account'] ?? [];
+        unset($this->conteggi['account']);
+
         $righe = collect($this->conteggi)->map(fn (array $c, string $sito) => [
             $sito, $c['articoli'] ?? 0, $c['pagine'] ?? 0, $c['gallerie'] ?? 0, $c['documenti'] ?? 0,
         ])->values();
@@ -800,7 +898,8 @@ class ImportaWordpress extends Command
             ."| Sito | Articoli | Pagine | Gallerie | Documenti |\n|---|---|---|---|---|\n"
             .$righe->map(fn ($r) => '| '.implode(' | ', $r).' |')->implode("\n")."\n\n"
             .'File usati: '.count($this->media->necessari).($copia ? ', copiati in questo giro: '.$this->media->copiati : ' (non copiati: --senza-file)')."\n"
-            .'Redirect: '.Redirect::query()->count()."\n\n"
+            .'Redirect: '.Redirect::query()->count()."\n"
+            .'Account: '.($account['super admin'] ?? 0).' super admin, '.($account['editor'] ?? 0)." editor\n\n"
             ."## Da controllare\n\n".(collect($this->avvisi)->unique()->map(fn ($a) => "- {$a}")->implode("\n") ?: '- Niente.')."\n"
             .($mancanti ? "\n## File non trovati in uploads\n\n".collect($mancanti)->map(fn ($f) => "- {$f}")->implode("\n")."\n" : '');
 
