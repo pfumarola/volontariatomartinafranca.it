@@ -62,8 +62,9 @@ return [
     */
 
     'providers' => [
+        // Eloquent + password del vecchio WordPress (vedi App\Auth\UtentiProvider).
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'utenti',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

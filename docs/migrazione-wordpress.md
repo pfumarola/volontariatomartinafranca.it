@@ -18,13 +18,24 @@ dell'apertura), mai contro il sito WordPress in produzione: legge solo un dump.
 | Allegati di "Download Attachments" | Documenti |
 | Altre pagine pubblicate | Pagine libere (nel menu se erano nel menu WordPress) |
 | "Il progetto" e "Privacy" del portale | Tabella `portal_pages`, mostrate su /il-progetto e /privacy |
+| Super admin del network | Super admin |
+| Editor/amministratori di un mini sito | Editor di quell'associazione |
 | File usati da tutto quanto sopra | `storage/app/public/associazioni/{id}/wp/...` |
 
-**Non importa**: bozze, utenti e password, invii dei moduli (`wpcf7_uploads`),
+**Non importa**: bozze, invii dei moduli (`wpcf7_uploads`), account collegati solo al sito modello,
 i siti `minisitoclone` e `ser-avetrana` (solo redirect), file di uploads non usati.
 
 Gli shortcode di WPBakery, Divi e XTRA vengono tolti lasciando testo, titoli,
 immagini e pulsanti come HTML semplice (vedi `App\Support\Wordpress\Convertitore`).
+
+## Account e password
+
+Gli account mantengono la password di WordPress: l'hash (phpass `$P$` o bcrypt
+`$wp$` di WordPress 6.8) è salvato in `users.legacy_password`. Al primo accesso
+riuscito `App\Auth\UtentiProvider` lo verifica, salva la password con l'hash di
+Laravel e svuota `legacy_password`. Si entra con l'**email** (non con il nome
+utente di WordPress). Rilanciando il comando, chi è già entrato non perde la
+nuova password. `--senza-utenti` salta gli account.
 
 ## Come si lancia
 

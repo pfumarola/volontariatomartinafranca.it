@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Lettura del database WordPress multisito (solo lettura).
  *
  * Il sito 1 usa le tabelle "wp_posts", gli altri "wp_{id}_posts".
- * Non legge mai utenti, password o invii dei moduli.
+ * Degli utenti legge solo nome, email, hash della password e ruoli;
+ * mai gli invii dei moduli.
  */
 class Sorgente
 {
@@ -196,6 +197,52 @@ class Sorgente
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * Utenti del network con i loro ruoli per sito.
+     *
+     * @return Collection<int, object{ID: int, user_login: string, user_email: string, user_pass: string, display_name: string, ruoli: array<int, list<string>>}>
+     */
+    public function utenti(): Collection
+    {
+        $ruoli = $this->db->table($this->prefisso.'usermeta')
+            ->where('meta_key', 'like', $this->prefisso.'%capabilities')
+            ->get(['user_id', 'meta_key', 'meta_value'])
+            ->groupBy('user_id');
+
+        $prefisso = preg_quote($this->prefisso, '/');
+
+        return $this->db->table($this->prefisso.'users')
+            ->where('user_status', 0)
+            ->orderBy('ID')
+            ->get(['ID', 'user_login', 'user_email', 'user_pass', 'display_name'])
+            ->each(function (object $utente) use ($ruoli, $prefisso): void {
+                $utente->ID = (int) $utente->ID;
+                $utente->ruoli = [];
+
+                foreach ($ruoli[$utente->ID] ?? [] as $riga) {
+                    if (! preg_match('/^'.$prefisso.'(?:(\d+)_)?capabilities$/', $riga->meta_key, $m)) {
+                        continue;
+                    }
+
+                    $capacita = static::deserializza($riga->meta_value);
+                    $blog = ($m[1] ?? '') !== '' ? (int) $m[1] : 1;
+                    $utente->ruoli[$blog] = is_array($capacita) ? array_keys(array_filter($capacita)) : [];
+                }
+            });
+    }
+
+    /**
+     * Login dei super admin del network.
+     *
+     * @return list<string>
+     */
+    public function superAdmin(): array
+    {
+        $valore = static::deserializza($this->db->table($this->prefisso.'sitemeta')->where('meta_key', 'site_admins')->value('meta_value'));
+
+        return is_array($valore) ? array_values(array_map('strval', $valore)) : [];
     }
 
     /**
