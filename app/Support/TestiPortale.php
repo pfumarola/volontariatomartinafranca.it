@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\PortalSetting;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
@@ -25,11 +27,15 @@ class TestiPortale
 {
     protected const CACHE_KEY = 'portale.testi';
 
+    /** Cartella del disco public per le immagini caricate dal pannello. */
+    public const CARTELLA_IMMAGINI = 'portale/logo';
+
     /**
      * Sezioni e campi del pannello, nell'ordine in cui compaiono.
      *
      * Tipi: testo, testo-lungo, ricco (testo-lungo con *evidenza* e [link](url)),
-     * righe (una voce per riga), email, url.
+     * righe (una voce per riga), email, url, immagine (percorso sul disco
+     * public), si-no ('1' o '0').
      * Un campo senza 'predefinito' prende il valore da config('portale.<chiave>').
      *
      * @return array<string, array{titolo: string, descrizione?: string, campi: array<string, array{etichetta: string, tipo?: string, predefinito?: string, aiuto?: string}>}>
@@ -56,6 +62,16 @@ class TestiPortale
                     'piede.sostegno' => ['etichetta' => 'Piè di pagina: titolo dei sostenitori', 'predefinito' => 'Con il sostegno di'],
                     'sostenitori' => ['etichetta' => 'Sostenitori', 'tipo' => 'righe', 'aiuto' => 'Uno per riga.'],
                     'piede.area_riservata' => ['etichetta' => 'Piè di pagina: link al pannello', 'predefinito' => 'Area riservata'],
+                ],
+            ],
+
+            'logo' => [
+                'titolo' => 'Logo',
+                'descrizione' => 'Il logo del sito principale, nell\'intestazione e nel piè di pagina. Senza un logo caricato si usa il marchio attuale (tre persone sotto un arco).',
+                'campi' => [
+                    'logo' => ['etichetta' => 'Logo', 'tipo' => 'immagine', 'predefinito' => '', 'aiuto' => 'SVG o PNG con fondo trasparente, al massimo 2 MB. Viene mostrato alto circa 40 pixel.'],
+                    'logo_scuro' => ['etichetta' => 'Logo per il piè di pagina (fondo scuro)', 'tipo' => 'immagine', 'predefinito' => '', 'aiuto' => 'Facoltativo: una versione chiara del logo. Se manca si usa il logo qui sopra.'],
+                    'logo_nome' => ['etichetta' => 'Mostra il nome del sito accanto al logo', 'tipo' => 'si-no', 'predefinito' => '1', 'aiuto' => 'Spegnilo se il logo contiene già il nome.'],
                 ],
             ],
 
@@ -266,9 +282,14 @@ class TestiPortale
                 continue;
             }
 
-            $valore = static::normalizza($valori[$chiave]);
+            $tipo = static::campi()[$chiave]['tipo'] ?? 'testo';
+            $valore = static::normalizza($valori[$chiave], $tipo);
 
-            if ($valore === '' || $valore === static::normalizza(static::predefinito($chiave))) {
+            if ($tipo === 'immagine') {
+                static::eliminaImmagineSostituita($chiave, $valore);
+            }
+
+            if (($valore === '' && $tipo !== 'si-no') || $valore === static::normalizza(static::predefinito($chiave), $tipo)) {
                 PortalSetting::query()->whereKey($chiave)->delete();
             } else {
                 PortalSetting::query()->updateOrCreate(['key' => $chiave], ['value' => $valore]);
@@ -326,9 +347,46 @@ class TestiPortale
         }, $testo);
     }
 
-    protected static function normalizza(?string $valore): string
+    protected static function normalizza(mixed $valore, string $tipo = 'testo'): string
     {
+        if ($tipo === 'si-no') {
+            return filter_var($valore, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
+        }
+
+        // Il caricamento di Filament può restituire un elenco di un solo file.
+        if (is_array($valore)) {
+            $valore = Arr::first($valore);
+        }
+
         return trim(str_replace("\r\n", "\n", (string) $valore));
+    }
+
+    /**
+     * Toglie dal disco il logo precedente quando viene sostituito o rimosso.
+     */
+    protected static function eliminaImmagineSostituita(string $chiave, string $nuovo): void
+    {
+        $vecchio = static::salvati()[$chiave] ?? null;
+
+        if (filled($vecchio) && $vecchio !== $nuovo && str_starts_with($vecchio, self::CARTELLA_IMMAGINI.'/')) {
+            Storage::disk('public')->delete($vecchio);
+        }
+    }
+
+    /**
+     * Indirizzo pubblico del logo caricato, o null per usare il marchio.
+     * Per il fondo scuro si preferisce la versione chiara, se c'è.
+     */
+    public static function logo(bool $scuro = false): ?string
+    {
+        $percorso = $scuro && filled(static::grezzo('logo_scuro')) ? static::grezzo('logo_scuro') : static::grezzo('logo');
+
+        return filled($percorso) ? Storage::disk('public')->url($percorso) : null;
+    }
+
+    public static function attivo(string $chiave): bool
+    {
+        return static::grezzo($chiave) === '1';
     }
 
     /**

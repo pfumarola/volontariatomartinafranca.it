@@ -7,8 +7,10 @@ use App\Support\TestiPortale;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -46,13 +48,17 @@ class TestiDelPortale extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Titoli, frasi, menu, piè di pagina e recapiti del sito principale. Svuota un campo per tornare al testo predefinito.';
+        return 'Logo, titoli, frasi, menu, piè di pagina e recapiti del sito principale. Svuota un campo per tornare al testo predefinito.';
     }
 
     public function mount(): void
     {
         $valori = collect(TestiPortale::campi())
-            ->mapWithKeys(fn (array $campo, string $chiave): array => [$chiave => TestiPortale::grezzo($chiave)])
+            ->mapWithKeys(fn (array $campo, string $chiave): array => [$chiave => match ($campo['tipo'] ?? 'testo') {
+                'immagine' => filled(TestiPortale::grezzo($chiave)) ? TestiPortale::grezzo($chiave) : null,
+                'si-no' => TestiPortale::attivo($chiave),
+                default => TestiPortale::grezzo($chiave),
+            }])
             ->all();
 
         $this->form->fill(Arr::undot($valori));
@@ -136,6 +142,15 @@ class TestiDelPortale extends Page
             'righe' => Textarea::make($chiave)->rows(3)->autosize()->maxLength(2000),
             'email' => TextInput::make($chiave)->email()->maxLength(255),
             'url' => TextInput::make($chiave)->url()->maxLength(255),
+            'immagine' => FileUpload::make($chiave)
+                ->image()
+                ->acceptedFileTypes(['image/svg+xml', 'image/png', 'image/webp', 'image/jpeg'])
+                ->maxSize(2048)
+                ->disk('public')
+                ->directory(TestiPortale::CARTELLA_IMMAGINI)
+                ->visibility('public')
+                ->imagePreviewHeight('80'),
+            'si-no' => Toggle::make($chiave),
             default => TextInput::make($chiave)->maxLength(255),
         };
 
