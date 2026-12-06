@@ -3,7 +3,7 @@
     finché manca si mostra il riassunto provvisorio. Titoli e pulsanti
     sono in Testi del portale.
 --}}
-<x-layouts.portale :title="testo('progetto.etichetta')" :description="testo('progetto.descrizione')">
+<x-layouts.portale :title="testo('progetto.etichetta')" :description="testo('progetto.descrizione')" :source="$page">
     <x-sito.titolo-pagina :title="testo('progetto.titolo')" :eyebrow="testo('progetto.etichetta')" />
 
     <div class="contenitore grid gap-14 pb-20 sm:pb-28 lg:grid-cols-12 lg:gap-12">

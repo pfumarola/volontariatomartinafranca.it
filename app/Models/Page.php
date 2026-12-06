@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\BelongsToAssociation;
+use App\Models\Concerns\HasSeo;
+use App\Models\Concerns\HasUploadedFiles;
 use Database\Factories\PageFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +21,9 @@ class Page extends Model
 
     /** @use HasFactory<PageFactory> */
     use HasFactory;
+
+    use HasSeo;
+    use HasUploadedFiles;
 
     protected $fillable = [
         'association_id',
@@ -41,6 +46,11 @@ class Page extends Model
             'show_in_menu' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function uploadedFileAttributes(): array
+    {
+        return ['seo_image'];
     }
 
     /**

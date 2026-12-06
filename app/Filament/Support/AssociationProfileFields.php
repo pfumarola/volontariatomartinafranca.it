@@ -81,6 +81,12 @@ class AssociationProfileFields
             ]);
     }
 
+    public static function seo(): Section
+    {
+        return SeoFields::section(fn (?Association $record): string => Uploads::directory('seo', $record), 'il mini sito')
+            ->description('Come il mini sito compare su Google e quando il link viene condiviso. Valgono per la home del mini sito; descrizione, parole chiave e immagine fanno anche da base per le altre pagine. Tutto facoltativo: se lasci vuoto il sito usa nome, descrizione breve e copertina.');
+    }
+
     protected static function upload(string $name, string $label): FileUpload
     {
         return FileUpload::make($name)

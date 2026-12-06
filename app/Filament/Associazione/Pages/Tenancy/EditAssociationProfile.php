@@ -23,6 +23,7 @@ class EditAssociationProfile extends EditTenantProfile
             ->components([
                 AssociationProfileFields::presentation(),
                 AssociationProfileFields::contacts(),
+                AssociationProfileFields::seo(),
             ]);
     }
 }

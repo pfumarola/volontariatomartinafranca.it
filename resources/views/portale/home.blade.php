@@ -1,4 +1,4 @@
-<x-layouts.portale>
+<x-layouts.portale :schema="[\App\Support\Seo::websiteSchema(), \App\Support\Seo::organizationSchema()]">
     {{-- Apertura: cosa è il sito, per chi, con un dato vero; le foto sono quelle della rete. --}}
     <section data-entrata aria-labelledby="titolo-home" class="contenitore grid items-center gap-10 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-12 lg:gap-12 lg:py-16">
         <div @class(['lg:col-span-6' => $photos, 'lg:col-span-10' => ! $photos])>

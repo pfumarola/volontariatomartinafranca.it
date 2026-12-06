@@ -4,6 +4,7 @@ use App\Enums\ContactRequestType;
 use App\Http\Controllers\ContactRequestController;
 use App\Http\Controllers\MiniSitoController;
 use App\Http\Controllers\PortaleController;
+use App\Http\Controllers\SeoController;
 use App\Http\Middleware\ResolveMiniSito;
 use App\Models\Association;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,10 @@ Route::get('le-associazioni', [PortaleController::class, 'associazioni'])->name(
 Route::get('eventi', [PortaleController::class, 'eventi'])->name('eventi');
 Route::get('privacy', [PortaleController::class, 'privacy'])->name('privacy');
 Route::permanentRedirect('category/eventi', '/eventi');
+
+// Per i motori di ricerca, generati dai contenuti pubblicati.
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 /*
 |--------------------------------------------------------------------------

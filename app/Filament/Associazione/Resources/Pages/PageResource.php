@@ -6,6 +6,7 @@ use App\Enums\PublicationStatus;
 use App\Filament\Associazione\Resources\Pages\Pages\CreatePage;
 use App\Filament\Associazione\Resources\Pages\Pages\EditPage;
 use App\Filament\Associazione\Resources\Pages\Pages\ListPages;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugInput;
 use App\Filament\Support\Uploads;
 use App\Models\Page;
@@ -81,6 +82,7 @@ class PageResource extends Resource
                             ->fileAttachmentsDirectory(fn (): string => Uploads::directory('pagine'))
                             ->fileAttachmentsVisibility('public'),
                     ]),
+                SeoFields::section(fn (): string => Uploads::directory('seo'), 'questa pagina'),
             ]);
     }
 
