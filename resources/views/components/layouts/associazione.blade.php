@@ -23,7 +23,7 @@
         :cta="$association->accepts_volunteers ? 'Unisciti a noi' : null"
         :cta-url="route('moduli.volontario', ['associazione' => $association->slug])">
         <x-slot:brand>
-            <a href="{{ $association->url() }}" class="flex min-h-12 min-w-0 flex-1 items-center gap-3 no-underline xl:flex-none">
+            <a href="{{ $association->url() }}" class="flex min-h-12 min-w-0 flex-1 items-center gap-3 no-underline desk:flex-none">
                 <x-sito.logo-associazione :association="$association" size="md" />
                 <span class="min-w-0 font-display text-[1.125rem] leading-tight font-medium tracking-[-0.015em] text-balance sm:text-[1.25rem]">{{ $association->name }}</span>
             </a>

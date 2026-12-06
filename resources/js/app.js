@@ -15,7 +15,7 @@ function initMenu(header) {
     if (!button || !panel) return;
 
     const label = button.querySelector('[data-menu-etichetta]');
-    const desktop = window.matchMedia('(min-width: 80rem)');
+    const desktop = window.matchMedia(header.hasAttribute('data-menu-largo') ? '(min-width: 96rem)' : '(min-width: 80rem)');
 
     const isOpen = () => header.classList.contains('menu-aperto');
 

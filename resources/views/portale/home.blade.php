@@ -18,7 +18,7 @@
             ])>
                 @foreach ($photos as $i => $photo)
                     <div @class([
-                        'overflow-hidden rounded-pannello bg-pietra-scura',
+                        'overflow-hidden rounded-pannello bg-fondo-scuro',
                         'aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[26rem] lg:min-h-[34rem]' => $i === 0 && count($photos) === 3,
                         'aspect-[4/3] lg:aspect-[3/4]' => count($photos) === 2,
                         'aspect-[3/2] lg:aspect-[16/9]' => count($photos) === 1,
@@ -54,7 +54,7 @@
     </section>
 
     {{-- Il progetto, in una frase che si accende scorrendo (il momento della pagina). --}}
-    <section aria-labelledby="titolo-frase" class="border-t border-linea bg-carta">
+    <section aria-labelledby="titolo-frase" class="border-t border-linea bg-superficie">
         <div class="contenitore py-20 sm:py-32">
             <h2 id="titolo-frase" class="etichetta mb-8">Il progetto</h2>
             <p data-frase class="frase-accesa max-w-[22ch] font-display text-[2.125rem] leading-[1.1] tracking-[-0.03em] text-inchiostro sm:text-[3.25rem] lg:max-w-[24ch] lg:text-[4rem]">

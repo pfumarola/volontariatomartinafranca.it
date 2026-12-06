@@ -2,7 +2,7 @@
 {{-- Scheda di un evento o di una notizia, per le griglie. Tutta la scheda è cliccabile. --}}
 @php($date = $post->displayDate())
 <article class="riquadro-link group flex flex-col overflow-hidden">
-    <div class="zoom relative aspect-[3/2] bg-pietra-scura">
+    <div class="zoom relative aspect-[3/2] bg-fondo-scuro">
         @if ($image = $post->imageUrl())
             <img src="{{ $image }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
         @else

@@ -26,14 +26,15 @@
                 @endif
                 @if (filled(strip_tags((string) $association->about)))
                     <a href="{{ $association->url('chi-siamo') }}" class="pulsante-bordo">Chi siamo</a>
-                @else
+                @elseif ($cover || ! $hasContacts)
+                    {{-- Senza foto i recapiti sono già accanto al nome. --}}
                     <a href="{{ $association->url('contatti') }}" class="pulsante-bordo">Dove trovarci</a>
                 @endif
             </div>
         </div>
 
         @if ($cover)
-            <div data-foto class="overflow-hidden rounded-pannello bg-pietra-scura lg:col-span-6">
+            <div data-foto class="overflow-hidden rounded-pannello bg-fondo-scuro lg:col-span-6">
                 <img src="{{ $cover }}" alt="{{ $association->name }}" class="aspect-[4/3] w-full object-cover lg:aspect-[4/5] lg:max-h-[40rem]">
             </div>
         @elseif ($hasContacts)
@@ -64,7 +65,7 @@
 
     @if ($statement)
         {{-- Il momento della pagina: l'inizio della presentazione si accende scorrendo. --}}
-        <section aria-labelledby="titolo-frase" class="border-t border-linea bg-carta">
+        <section aria-labelledby="titolo-frase" class="border-t border-linea bg-superficie">
             <div class="contenitore py-20 sm:py-32">
                 <h2 id="titolo-frase" class="etichetta mb-8">Chi siamo</h2>
                 <p data-frase class="frase-accesa max-w-[24ch] font-display text-[2rem] leading-[1.12] tracking-[-0.03em] text-inchiostro sm:text-[3rem] lg:text-[3.5rem]">{{ $statement }}</p>
