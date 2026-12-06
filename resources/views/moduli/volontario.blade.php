@@ -1,16 +1,13 @@
 <x-layouts.portale title="Diventa volontario" description="Lascia i tuoi recapiti e scegli un'associazione: ti ricontatteranno per conoscerti.">
-    <section id="volontario" class="su-scuro bg-rosso text-white">
-        <div class="contenitore grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
-            <div>
-                <p class="mb-3 text-sm font-semibold tracking-[0.08em] uppercase">Diventa volontario</p>
-                <h1 class="titolo-display text-[2.5rem] leading-[1.02] text-balance sm:text-[3.5rem]">Hai qualche ora libera? C'è chi la aspetta.</h1>
-                <p class="mt-5 max-w-[40ch] text-lg">Lasciaci i tuoi recapiti e, se vuoi, scegli l'associazione che ti interessa: ti ricontatteranno loro o il {{ config('portale.cav.nome') }}.</p>
-                <p class="mt-4 max-w-[40ch]">Non sai da dove cominciare? <a href="{{ route('associazioni') }}" class="font-semibold text-white">Guarda le associazioni</a> o lascia la scelta a noi.</p>
-            </div>
-            <div class="flex flex-col gap-4">
-                <x-sito.esito class="bg-white text-inchiostro [&_svg]:text-blu" />
-                @include('moduli._volontario-form')
-            </div>
+    <section id="volontario" data-entrata aria-labelledby="titolo-volontario" class="contenitore grid gap-12 pt-12 pb-20 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-5">
+            <h1 id="titolo-volontario" class="t-h1 lg:text-[4rem]">Diventa volontario</h1>
+            <p data-segue class="t-lead mt-6 max-w-[40ch]">Lascia i tuoi recapiti e, se vuoi, scegli l'associazione che ti interessa: ti ricontatta lei o il {{ config('portale.cav.nome') }}.</p>
+            <p data-segue class="mt-5 max-w-[40ch] text-ardesia">Non sai da dove cominciare? <a href="{{ route('associazioni') }}" class="link">Guarda le associazioni</a> o lascia la scelta a noi.</p>
+        </div>
+        <div class="flex flex-col gap-4 lg:col-span-7">
+            <x-sito.esito />
+            @include('moduli._volontario-form')
         </div>
     </section>
 </x-layouts.portale>

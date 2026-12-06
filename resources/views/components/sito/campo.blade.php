@@ -1,6 +1,6 @@
 @props(['name', 'label', 'type' => 'text', 'required' => false, 'help' => null, 'full' => false])
 <div @class(['flex flex-col gap-1.5', 'sm:col-span-2' => $full])>
-    <label for="{{ $name }}" class="text-sm font-semibold">{{ $label }}@if ($required)<span class="text-rosso" aria-hidden="true"> *</span>@endif</label>
+    <label for="{{ $name }}" class="text-sm font-medium">{{ $label }}@if ($required)<span class="text-rosso" aria-hidden="true"> *</span>@endif</label>
     @if ($type === 'textarea')
         <textarea id="{{ $name }}" name="{{ $name }}" @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $name }}-errore" @enderror
             {{ $attributes->merge(['rows' => 4, 'class' => 'campo-input py-2.5 leading-normal']) }}>{{ old($name) }}</textarea>

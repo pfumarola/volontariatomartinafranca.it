@@ -1,17 +1,28 @@
-@php($area = $association->activity_area?->getLabel())
+@php
+    $area = $association->activity_area?->getLabel();
+    $cover = $association->coverUrl();
+    $hasContacts = filled($association->address) || filled($association->phone) || filled($association->email) || filled($association->website);
+
+    // La frase del "momento": l'inizio della presentazione, se è abbastanza lunga.
+    $aboutText = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], ' ', (string) $association->about)))));
+    $statement = null;
+    if (str_word_count($aboutText) >= 12) {
+        $statement = \Illuminate\Support\Str::words($aboutText, 34, '…');
+    }
+@endphp
 <x-layouts.associazione>
-    <section class="contenitore grid items-stretch gap-8 pt-8 pb-12 sm:pt-14 sm:pb-16 lg:grid-cols-2 lg:gap-10">
-        <div class="flex flex-col justify-center">
+    <section data-entrata aria-labelledby="titolo-associazione" @class(['contenitore grid items-center gap-10 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-12 lg:gap-12 lg:py-24', 'lg:min-h-[calc(100svh-7.5rem)]' => $cover])>
+        <div @class(['lg:col-span-6' => $cover, 'lg:col-span-7' => ! $cover])>
             @if ($area)
-                <p class="occhiello mb-3.5">{{ $area }}</p>
+                <p class="etichetta mb-5">{{ $area }}</p>
             @endif
-            <h1 class="titolo-display text-[2.5rem] leading-none text-balance sm:text-6xl lg:text-[4.25rem]">{{ $association->name }}</h1>
+            <h1 id="titolo-associazione" class="t-h1">{{ $association->name }}</h1>
             @if ($association->short_description)
-                <p class="mt-5 max-w-[46ch] text-lg text-ardesia">{{ $association->short_description }}</p>
+                <p data-segue class="t-lead mt-6 max-w-[44ch]">{{ $association->short_description }}</p>
             @endif
-            <div class="mt-7 flex flex-wrap gap-3">
+            <div data-segue class="mt-9 flex flex-col gap-3 sm:flex-row">
                 @if ($association->accepts_volunteers)
-                    <a href="{{ route('moduli.volontario', ['associazione' => $association->slug]) }}" class="pulsante-rosso">Unisciti a noi</a>
+                    <a href="{{ route('moduli.volontario', ['associazione' => $association->slug]) }}" class="pulsante-pieno">Unisciti a noi</a>
                 @endif
                 @if (filled(strip_tags((string) $association->about)))
                     <a href="{{ $association->url('chi-siamo') }}" class="pulsante-bordo">Chi siamo</a>
@@ -21,25 +32,27 @@
             </div>
         </div>
 
-        @if ($cover = $association->coverUrl())
-            <img src="{{ $cover }}" alt="" class="aspect-[4/3] w-full rounded-[1.375rem] object-cover lg:aspect-auto lg:h-full lg:min-h-[22rem]">
-        @else
-            {{-- Senza foto: scheda con i recapiti, niente immagini di repertorio. --}}
-            <div class="su-scuro flex flex-col justify-between gap-8 rounded-[1.375rem] bg-blu p-6 text-white sm:p-8 lg:min-h-[22rem]">
-                <x-sito.logo-associazione :association="$association" size="lg" class="border-0" />
+        @if ($cover)
+            <div data-foto class="overflow-hidden rounded-pannello bg-pietra-scura lg:col-span-6">
+                <img src="{{ $cover }}" alt="{{ $association->name }}" class="aspect-[4/3] w-full object-cover lg:aspect-[4/5] lg:max-h-[40rem]">
+            </div>
+        @elseif ($hasContacts)
+            {{-- Senza foto: i recapiti accanto al nome, niente immagini di repertorio. --}}
+            <div data-segue class="lg:col-span-4 lg:col-start-9">
+                <h2 class="etichetta mb-2">Dove trovarci</h2>
                 <x-sito.recapiti :association="$association" />
             </div>
         @endif
     </section>
 
     @if ($upcoming->isNotEmpty() || $latest->isNotEmpty())
-        <section class="border-y border-linea bg-white">
-            <div class="contenitore py-12 sm:py-16">
-                <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
-                    <h2 class="titolo-display text-[1.875rem] sm:text-[2.75rem]">{{ $upcoming->isNotEmpty() ? 'Prossimi eventi' : 'Ultime notizie' }}</h2>
-                    <a href="{{ $association->url('eventi') }}" class="flex min-h-11 items-center gap-1.5 font-semibold">Tutti gli eventi <x-sito.icona name="freccia-destra" :size="18" /></a>
+        <section aria-labelledby="titolo-eventi" class="border-t border-linea">
+            <div class="contenitore py-16 sm:py-24">
+                <div class="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                    <h2 id="titolo-eventi" class="t-h2">{{ $upcoming->isNotEmpty() ? 'Prossimi eventi' : 'Ultime notizie' }}</h2>
+                    <a href="{{ $association->url('eventi') }}" class="link inline-flex min-h-11 items-center">Tutti gli eventi</a>
                 </div>
-                <div>
+                <div class="righe">
                     @foreach ($upcoming->concat($latest) as $post)
                         @php($post->setRelation('association', $association))
                         <x-sito.evento-riga :post="$post" />
@@ -49,21 +62,34 @@
         </section>
     @endif
 
+    @if ($statement)
+        {{-- Il momento della pagina: l'inizio della presentazione si accende scorrendo. --}}
+        <section aria-labelledby="titolo-frase" class="border-t border-linea bg-carta">
+            <div class="contenitore py-20 sm:py-32">
+                <h2 id="titolo-frase" class="etichetta mb-8">Chi siamo</h2>
+                <p data-frase class="frase-accesa max-w-[24ch] font-display text-[2rem] leading-[1.12] tracking-[-0.03em] text-inchiostro sm:text-[3rem] lg:text-[3.5rem]">{{ $statement }}</p>
+                <a href="{{ $association->url('chi-siamo') }}" class="link mt-10 inline-flex min-h-11 items-center text-lg">Leggi la presentazione</a>
+            </div>
+        </section>
+    @endif
+
     @if ($documents->isNotEmpty() || $cover)
-        <section class="contenitore grid gap-5 py-12 sm:py-16 lg:grid-cols-[1.2fr_1fr]">
-            @if ($documents->isNotEmpty())
-                <div class="rounded-[1.25rem] border border-linea bg-white p-6 sm:p-7">
-                    <h2 class="mb-3 font-display text-[1.75rem] font-extrabold">Documenti</h2>
-                    <x-sito.documenti-elenco :documents="$documents" />
-                    <a href="{{ $association->url('documenti') }}" class="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold">Tutti i documenti <x-sito.icona name="freccia-destra" :size="18" /></a>
-                </div>
-            @endif
-            @if ($cover)
-                <div class="su-scuro flex flex-col gap-4 rounded-[1.25rem] bg-blu p-6 text-white sm:p-7 @if ($documents->isEmpty()) lg:col-span-2 @endif">
-                    <h2 class="font-display text-[1.75rem] font-extrabold">Contatti</h2>
-                    <x-sito.recapiti :association="$association" />
-                </div>
-            @endif
+        <section aria-label="Documenti e contatti" class="border-t border-linea">
+            <div class="contenitore grid gap-14 py-16 sm:py-24 lg:grid-cols-12 lg:gap-12">
+                @if ($documents->isNotEmpty())
+                    <div @class(['lg:col-span-7' => $cover, 'lg:col-span-8' => ! $cover])>
+                        <h2 class="t-h2 mb-8">Documenti</h2>
+                        <x-sito.documenti-elenco :documents="$documents" />
+                        <a href="{{ $association->url('documenti') }}" class="link mt-6 inline-flex min-h-11 items-center">Tutti i documenti</a>
+                    </div>
+                @endif
+                @if ($cover)
+                    <div @class(['lg:col-span-4 lg:col-start-9' => $documents->isNotEmpty(), 'lg:col-span-6' => $documents->isEmpty()])>
+                        <h2 class="t-h2 mb-8">Contatti</h2>
+                        <x-sito.recapiti :association="$association" />
+                    </div>
+                @endif
+            </div>
         </section>
     @endif
 </x-layouts.associazione>

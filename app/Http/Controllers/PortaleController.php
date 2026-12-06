@@ -33,6 +33,7 @@ class PortaleController extends Controller
         $associations = Association::query()->visibleInDirectory()->ordered()->get();
 
         return view('portale.home', [
+            'photos' => $this->networkPhotos($associations),
             'upcoming' => $upcoming,
             'latest' => $latest,
             'associations' => $associations,
@@ -40,6 +41,32 @@ class PortaleController extends Controller
             'memberCount' => Association::query()->where('is_published', true)->count(),
             'volunteerAssociations' => Association::query()->acceptingVolunteers()->ordered()->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * Foto vere della rete per l'apertura della home: le copertine degli
+     * eventi più recenti e, se non bastano, quelle delle associazioni.
+     * Niente immagini di repertorio: senza foto l'apertura è solo testo.
+     *
+     * @param  Collection<int, Association>  $associations
+     * @return list<array{url: string, alt: string}>
+     */
+    private function networkPhotos(Collection $associations, int $count = 3): array
+    {
+        $fromPosts = Post::withoutAssociationScope()
+            ->visibleOnPortal()
+            ->whereNotNull('featured_image')
+            ->with('association')
+            ->latestPublished()
+            ->limit(12)
+            ->get()
+            ->map(fn (Post $post): array => ['url' => $post->imageUrl(), 'alt' => $post->title.', '.$post->association->name]);
+
+        $fromCovers = $associations
+            ->filter(fn (Association $association): bool => filled($association->cover_image))
+            ->map(fn (Association $association): array => ['url' => $association->coverUrl(), 'alt' => $association->name]);
+
+        return $fromPosts->concat($fromCovers)->unique('url')->take($count)->values()->all();
     }
 
     public function associazioni(Request $request): View

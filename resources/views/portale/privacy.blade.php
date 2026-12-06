@@ -1,7 +1,7 @@
 <x-layouts.portale title="Privacy">
     <x-sito.titolo-pagina title="Informativa sulla privacy" />
 
-    <div class="contenitore pb-16 sm:pb-20">
+    <div class="contenitore pb-20 sm:pb-28">
         <div class="testo">
             @if ($page && ! \App\Support\TestoRicco::isEmpty($page->body))
             {{ \App\Support\TestoRicco::render($page->body) }}

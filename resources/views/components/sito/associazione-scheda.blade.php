@@ -1,10 +1,12 @@
 @props(['association'])
-<a href="{{ $association->url() }}" class="flex min-h-[4.5rem] items-center gap-3.5 rounded-2xl border border-linea bg-white px-4 py-3.5 no-underline transition-colors hover:border-inchiostro">
+{{-- Voce dell'elenco associazioni: riga con linea sottile, il nome si sottolinea al passaggio. --}}
+<a href="{{ $association->url() }}" class="group flex min-h-[4.75rem] items-center gap-4 border-t border-linea py-3.5 no-underline">
     <x-sito.logo-associazione :association="$association" size="sm" />
-    <span class="flex min-w-0 flex-col">
-        <span class="leading-[1.25] font-semibold">{{ $association->name }}</span>
+    <span class="flex min-w-0 flex-1 flex-col">
+        <span class="voce self-start text-[1.0625rem] leading-[1.3] font-medium group-hover:[background-size:100%_1px] [background-position:0_100%]">{{ $association->name }}</span>
         @if ($association->activity_area)
-            <span class="text-[0.8125rem] text-grigio">{{ $association->activity_area->getLabel() }}</span>
+            <span class="text-sm text-grigio">{{ $association->activity_area->getLabel() }}</span>
         @endif
     </span>
+    <x-sito.icona name="freccia-destra" :size="18" class="shrink-0 text-grigio transition-transform duration-150 group-hover:translate-x-[3px]" />
 </a>
