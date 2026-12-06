@@ -3,8 +3,14 @@
     <div class="contenitore grid gap-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
             <p class="flex items-center gap-3 font-display text-[1.75rem] leading-tight tracking-[-0.025em] text-white">
-                <x-sito.marchio class="text-white" :width="36" :height="36" />
-                {{ testo('nome') }}
+                @if ($logo = \App\Support\TestiPortale::logo(scuro: true))
+                    <img src="{{ $logo }}" alt="{{ \App\Support\TestiPortale::attivo('logo_nome') ? '' : testo('nome') }}" class="h-11 w-auto max-w-56 object-contain">
+                @else
+                    <x-sito.marchio class="text-white" :width="36" :height="36" />
+                @endif
+                @if (! $logo || \App\Support\TestiPortale::attivo('logo_nome'))
+                    {{ testo('nome') }}
+                @endif
             </p>
             <p class="mt-3 max-w-[36ch]">{{ testo('piede.descrizione') }}</p>
         </div>

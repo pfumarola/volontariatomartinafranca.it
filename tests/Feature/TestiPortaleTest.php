@@ -13,7 +13,9 @@ use App\Models\User;
 use App\Support\TestiPortale;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -119,6 +121,35 @@ class TestiPortaleTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->get('/il-progetto')->assertOk()->assertSee('La nostra storia comincia nel 2018.');
+    }
+
+    public function test_super_admin_replaces_the_logo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->superAdmin()->create());
+        Filament::setCurrentPanel('admin');
+
+        $this->get('/')->assertSee('<circle', false);
+
+        Livewire::test(TestiDelPortale::class)
+            ->assertSet('data.logo_nome', true)
+            ->fillForm(['logo' => UploadedFile::fake()->image('logo.png', 400, 120), 'logo_nome' => false])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $percorso = PortalSetting::query()->find('logo')->value;
+        Storage::disk('public')->assertExists($percorso);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($percorso))
+            ->assertSee('alt="Volontariato in rete"', false)
+            ->assertDontSee('<circle', false);
+
+        // Rimosso il logo, torna il marchio e il file sparisce dal disco.
+        TestiPortale::salva(['logo' => null]);
+        Storage::disk('public')->assertMissing($percorso);
+        $this->get('/')->assertSee('<circle', false);
     }
 
     public function test_editors_cannot_open_the_texts_page(): void
