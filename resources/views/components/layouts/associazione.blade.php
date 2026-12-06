@@ -1,9 +1,44 @@
-@props(['title' => null, 'description' => null, 'image' => null])
-{{-- $association e $menuAssociazione arrivano dal middleware ResolveMiniSito. --}}
+@props([
+    'title' => null,
+    'fullTitle' => null,
+    'description' => null,
+    'keywords' => null,
+    'image' => null,
+    'imageAlt' => null,
+    'noindex' => false,
+    'type' => 'website',
+    'published' => null,
+    'modified' => null,
+    'source' => null,
+    'schema' => [],
+    'crumbs' => [],
+])
+@php
+    // $association e $menuAssociazione arrivano dal middleware ResolveMiniSito.
+    // I campi SEO della scheda associazione valgono per tutto il mini sito,
+    // quelli di un articolo o di una pagina solo per quella pagina.
+    $breadcrumbs = [[testo('nome'), route('home')], [$association->name, $association->url()], ...$crumbs];
+    if ($title) {
+        $breadcrumbs[] = [$title, url()->current()];
+    }
+
+    // Un mini sito senza contenuti resta fuori dall'elenco e dai motori di ricerca.
+    $hidden = $association->noindex || ! $association->isVisibleInDirectory();
+@endphp
 <x-layouts.base
     :title="$title ? $title.' · '.$association->name : $association->name"
-    :description="$description ?? $association->short_description"
-    :image="$image ?? $association->coverUrl() ?? $association->logoUrl()">
+    :full-title="$fullTitle"
+    :description="$description ?? ($association->seo_description ?: $association->short_description)"
+    :keywords="\App\Support\Seo::keywords($keywords, $association->seo_keywords)"
+    :image="$image ?? $association->seoImageUrl() ?? $association->coverUrl() ?? $association->logoUrl()"
+    :image-alt="$imageAlt"
+    :noindex="$noindex || $hidden"
+    :type="$type"
+    :published="$published"
+    :modified="$modified"
+    :source="$source"
+    :schema="$schema"
+    :breadcrumbs="$breadcrumbs">
 
     {{-- Barra della rete: sempre raggiungibile, anche dal telefono. --}}
     <div class="su-scuro bg-inchiostro text-sm text-[#E9E6DF]">

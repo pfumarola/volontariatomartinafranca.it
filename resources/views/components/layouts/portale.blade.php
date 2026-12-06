@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'image' => null])
+@props(['title' => null, 'fullTitle' => null, 'description' => null, 'keywords' => null, 'image' => null, 'noindex' => false, 'source' => null, 'schema' => []])
 @php
     $here = rtrim(request()->url(), '/');
     $items = collect([
@@ -10,7 +10,12 @@
         ['label' => testo('menu.contatti'), 'url' => route('moduli.contatto')],
     ])->map(fn (array $item) => $item + ['active' => rtrim($item['url'], '/') === $here])->all();
 @endphp
-<x-layouts.base :title="$title" :description="$description" :image="$image">
+@php
+    // Briciole per i dati strutturati: Home → pagina.
+    $breadcrumbs = $title ? [[testo('nome'), route('home')], [$title, url()->current()]] : [];
+@endphp
+<x-layouts.base :title="$title" :full-title="$fullTitle" :description="$description" :keywords="$keywords" :image="$image"
+    :noindex="$noindex" :source="$source" :schema="$schema" :breadcrumbs="$breadcrumbs">
     <x-sito.intestazione :items="$items" label="Principale" :cta="testo('menu.pulsante')" :cta-url="route('moduli.volontario')">
         <x-slot:brand>
             <a href="{{ route('home') }}" class="flex min-h-12 min-w-0 items-center gap-2.5 no-underline sm:gap-3" @if ($here === rtrim(route('home'), '/')) aria-current="page" @endif>

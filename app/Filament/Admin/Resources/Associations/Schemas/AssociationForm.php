@@ -60,6 +60,7 @@ class AssociationForm
                     ]),
                 AssociationProfileFields::presentation(),
                 AssociationProfileFields::contacts(),
+                AssociationProfileFields::seo(),
             ]);
     }
 }

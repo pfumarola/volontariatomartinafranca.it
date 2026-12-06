@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeo;
+use App\Models\Concerns\HasUploadedFiles;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -9,7 +11,15 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PortalPage extends Model
 {
+    use HasSeo;
+    use HasUploadedFiles;
+
     protected $fillable = ['slug', 'title', 'body'];
+
+    public function uploadedFileAttributes(): array
+    {
+        return ['seo_image'];
+    }
 
     public static function findBySlug(string $slug): ?self
     {

@@ -2,7 +2,17 @@
     $shareUrl = urlencode($post->url());
     $shareText = urlencode($post->title);
 @endphp
-<x-layouts.associazione :title="$post->title" :description="$post->summary(160)" :image="$post->imageUrl()">
+<x-layouts.associazione
+    :title="$post->title"
+    :description="$post->summary(160)"
+    :image="$post->imageUrl() ?? ($post->galleryUrls()[0] ?? null)"
+    :image-alt="$post->title"
+    :source="$post"
+    type="article"
+    :published="$post->published_at"
+    :modified="$post->updated_at"
+    :schema="[\App\Support\Seo::postSchema($post)]"
+    :crumbs="[['Eventi', $association->url('eventi')]]">
     <article class="pb-20 sm:pb-28">
         <header data-entrata class="contenitore pt-8 pb-10 sm:pt-12 sm:pb-12">
             <a href="{{ $association->url('eventi') }}" class="voce mb-8 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-ardesia"><x-sito.icona name="freccia-sinistra" :size="18" />Eventi e notizie</a>
@@ -48,7 +58,7 @@
 
         @if ($image = $post->imageUrl())
             <div class="contenitore mb-12">
-                <img src="{{ $image }}" alt="" class="max-h-[38rem] w-full rounded-pannello object-cover lg:max-w-5xl">
+                <img src="{{ $image }}" alt="{{ $post->title }}" class="max-h-[38rem] w-full rounded-pannello object-cover lg:max-w-5xl">
             </div>
         @endif
 

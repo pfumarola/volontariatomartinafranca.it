@@ -178,6 +178,21 @@ class TestiPortale
                     'csv.sito' => ['etichetta' => 'CSV: sito', 'tipo' => 'url'],
                 ],
             ],
+
+            'seo' => [
+                'titolo' => 'SEO e social',
+                'descrizione' => 'Come il sito compare su Google e quando un link viene condiviso su WhatsApp o Facebook. Valgono per tutto il sito quando una pagina, un articolo o un mini sito non ha valori suoi (si impostano nella sezione "SEO e condivisione" di ogni contenuto).',
+                'campi' => [
+                    'seo.titolo' => ['etichetta' => 'Titolo della home', 'predefinito' => '{nome} · Associazioni di volontariato a {luogo}', 'aiuto' => 'Il titolo blu nei risultati di Google. Meglio tra 50 e 60 caratteri, con le parole che le persone cercano.'],
+                    'seo.descrizione' => ['etichetta' => 'Descrizione del sito', 'tipo' => 'testo-lungo', 'predefinito' => 'Le associazioni di volontariato di Martina Franca, i loro eventi e come dare una mano: scegli un\'associazione e diventa volontario.', 'aiuto' => 'Il testo sotto il titolo nei risultati di Google, usato dove una pagina non ne ha uno suo. Meglio tra 120 e 160 caratteri.'],
+                    'seo.parole_chiave' => ['etichetta' => 'Parole chiave', 'tipo' => 'testo-lungo', 'predefinito' => 'volontariato, Martina Franca, associazioni di volontariato, diventare volontario, eventi solidali, terzo settore, CAV Martina Franca', 'aiuto' => 'Separate da virgole. Si aggiungono a quelle di ogni pagina. Google dà poco peso a questo campo: conta di più usare le stesse parole nei titoli e nei testi.'],
+                    'seo.immagine' => ['etichetta' => 'Immagine per le condivisioni', 'tipo' => 'immagine', 'predefinito' => '', 'aiuto' => 'Compare quando un link al sito viene condiviso, se la pagina non ha un\'immagine sua. 1200 × 630 pixel, JPG o PNG.'],
+                    'seo.twitter' => ['etichetta' => 'Profilo X (Twitter)', 'predefinito' => '', 'aiuto' => 'Facoltativo, per esempio @cavmartina.'],
+                    'seo.indicizza' => ['etichetta' => 'Fai trovare il sito ai motori di ricerca', 'tipo' => 'si-no', 'predefinito' => '1', 'aiuto' => 'Spegnilo solo su una copia di prova del sito: tutte le pagine verranno escluse da Google.'],
+                    'seo.google' => ['etichetta' => 'Verifica Google Search Console', 'predefinito' => '', 'aiuto' => 'Solo il codice del meta tag "google-site-verification" (il valore di content). Serve per vedere in Search Console come va il sito su Google.'],
+                    'seo.bing' => ['etichetta' => 'Verifica Bing Webmaster Tools', 'predefinito' => '', 'aiuto' => 'Solo il codice del meta tag "msvalidate.01".'],
+                ],
+            ],
         ];
     }
 

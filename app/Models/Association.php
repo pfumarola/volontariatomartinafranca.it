@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ActivityArea;
 use App\Enums\AssociationRole;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasUploadedFiles;
 use App\Models\Scopes\AssociationScope;
 use Database\Factories\AssociationFactory;
@@ -24,6 +25,7 @@ class Association extends Model
     /** @use HasFactory<AssociationFactory> */
     use HasFactory;
 
+    use HasSeo;
     use HasUploadedFiles;
 
     protected $fillable = [
@@ -87,7 +89,7 @@ class Association extends Model
 
     public function uploadedFileAttributes(): array
     {
-        return ['logo', 'cover_image'];
+        return ['logo', 'cover_image', 'seo_image'];
     }
 
     /*

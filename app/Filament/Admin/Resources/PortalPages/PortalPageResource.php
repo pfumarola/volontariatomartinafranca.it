@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\PortalPages;
 
 use App\Filament\Admin\Resources\PortalPages\Pages\EditPortalPage;
 use App\Filament\Admin\Resources\PortalPages\Pages\ListPortalPages;
+use App\Filament\Support\SeoFields;
 use App\Models\PortalPage;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -62,6 +63,7 @@ class PortalPageResource extends Resource
                     ->fileAttachmentsDisk('public')
                     ->fileAttachmentsDirectory('portale/pagine')
                     ->fileAttachmentsVisibility('public'),
+                SeoFields::section('portale/seo', 'questa pagina'),
             ]);
     }
 

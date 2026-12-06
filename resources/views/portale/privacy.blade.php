@@ -1,4 +1,4 @@
-<x-layouts.portale :title="testo('privacy.link')">
+<x-layouts.portale :title="testo('privacy.link')" :description="testo('privacy.titolo').' del sito '.testo('nome').' · '.testo('luogo').'.'" :source="$page">
     <x-sito.titolo-pagina :title="testo('privacy.titolo')" />
 
     <div class="contenitore pb-20 sm:pb-28">

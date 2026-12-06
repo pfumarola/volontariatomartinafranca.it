@@ -10,7 +10,7 @@
         $statement = \Illuminate\Support\Str::words($aboutText, 34, '…');
     }
 @endphp
-<x-layouts.associazione>
+<x-layouts.associazione :source="$association" :schema="[\App\Support\Seo::associationSchema($association)]">
     <section data-entrata aria-labelledby="titolo-associazione" @class(['contenitore grid items-center gap-10 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:grid-cols-12 lg:gap-12 lg:py-24', 'lg:min-h-[calc(100svh-7.5rem)]' => $cover])>
         <div @class(['lg:col-span-6' => $cover, 'lg:col-span-7' => ! $cover])>
             @if ($area)

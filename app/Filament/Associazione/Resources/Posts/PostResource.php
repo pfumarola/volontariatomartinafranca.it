@@ -7,6 +7,7 @@ use App\Enums\PublicationStatus;
 use App\Filament\Associazione\Resources\Posts\Pages\CreatePost;
 use App\Filament\Associazione\Resources\Posts\Pages\EditPost;
 use App\Filament\Associazione\Resources\Posts\Pages\ListPosts;
+use App\Filament\Support\SeoFields;
 use App\Filament\Support\SlugInput;
 use App\Filament\Support\Uploads;
 use App\Models\Post;
@@ -119,6 +120,7 @@ class PostResource extends Resource
                                 Uploads::images('gallery', 'articoli')
                                     ->label('Galleria dell\'articolo'),
                             ]),
+                        SeoFields::section(fn (): string => Uploads::directory('seo'), 'questo articolo'),
                     ]),
                 Group::make()
                     ->columnSpan(['lg' => 1])
@@ -185,7 +187,7 @@ class PostResource extends Resource
                 EditAction::make(),
                 ReplicateAction::make()
                     ->label('Duplica')
-                    ->excludeAttributes(['slug', 'published_at', 'featured_image', 'gallery'])
+                    ->excludeAttributes(['slug', 'published_at', 'featured_image', 'gallery', 'seo_image'])
                     ->beforeReplicaSaved(function (Post $replica): void {
                         $replica->title = $replica->title.' (copia)';
                         $replica->status = PublicationStatus::Draft;

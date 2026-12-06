@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PostType;
 use App\Enums\PublicationStatus;
 use App\Models\Concerns\BelongsToAssociation;
+use App\Models\Concerns\HasSeo;
 use App\Models\Concerns\HasUploadedFiles;
 use Carbon\CarbonInterface;
 use Database\Factories\PostFactory;
@@ -28,6 +29,7 @@ class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory;
 
+    use HasSeo;
     use HasUploadedFiles;
 
     protected $fillable = [
@@ -84,7 +86,7 @@ class Post extends Model
 
     public function uploadedFileAttributes(): array
     {
-        return ['featured_image', 'gallery'];
+        return ['featured_image', 'gallery', 'seo_image'];
     }
 
     public function isEvent(): bool
