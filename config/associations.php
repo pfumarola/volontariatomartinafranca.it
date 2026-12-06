@@ -15,7 +15,7 @@ return [
 
     'reserved_slugs' => [
         // Pannelli e sistema
-        'admin', 'gestione', 'login', 'logout', 'livewire', 'filament',
+        'admin', 'gestione', 'scegli-associazione', 'login', 'logout', 'livewire', 'filament',
         'storage', 'build', 'css', 'js', 'fonts', 'images', 'vendor',
         'up', 'api', 'sitemap', 'feed', 'wp-admin', 'wp-content',
         'wp-includes', 'wp-login', 'wp-json',

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Association;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,13 +39,47 @@ class PanelAccessTest extends TestCase
         $this->actingAs($admin)->get("/admin/users/{$admin->id}/edit")->assertOk();
     }
 
-    public function test_editor_cannot_open_admin_panel(): void
+    public function test_editor_opening_admin_panel_is_sent_to_own_association(): void
+    {
+        $association = Association::factory()->create(['slug' => 'remakers']);
+        $editor = User::factory()->editorOf($association)->create();
+
+        $this->actingAs($editor)->get('/admin')->assertRedirect('/gestione/remakers');
+        $this->actingAs($editor)->get('/admin/users')->assertRedirect('/gestione/remakers');
+        $this->actingAs($editor)->get('/admin/login')->assertRedirect();
+    }
+
+    public function test_editor_of_several_associations_chooses_which_one_to_open(): void
+    {
+        $first = Association::factory()->create(['slug' => 'auser', 'name' => 'Auser']);
+        $second = Association::factory()->create(['slug' => 'aida', 'name' => 'Aida']);
+        Association::factory()->create(['slug' => 'altra', 'name' => 'Altra associazione']);
+        $editor = User::factory()->editorOf($first)->create();
+        $editor->associations()->attach($second, ['role' => 'editor']);
+
+        $this->actingAs($editor)->get('/admin')->assertRedirect('/gestione/scegli-associazione');
+        $this->actingAs($editor)->get('/gestione')->assertRedirect('/gestione/scegli-associazione');
+
+        $this->actingAs($editor)->get('/gestione/scegli-associazione')
+            ->assertOk()
+            ->assertSee('Auser')
+            ->assertSee('/gestione/auser')
+            ->assertSee('/gestione/aida')
+            ->assertDontSee('Altra associazione');
+    }
+
+    public function test_choice_page_requires_login(): void
+    {
+        $this->get('/gestione/scegli-associazione')->assertRedirect('/gestione/login');
+    }
+
+    public function test_editor_still_cannot_use_admin_resources(): void
     {
         $association = Association::factory()->create();
         $editor = User::factory()->editorOf($association)->create();
 
-        $this->actingAs($editor)->get('/admin')->assertForbidden();
-        $this->actingAs($editor)->get('/admin/users')->assertForbidden();
+        $this->actingAs($editor)->get('/admin/users/create')->assertRedirect();
+        $this->assertFalse($editor->canAccessPanel(Filament::getPanel('admin')));
     }
 
     public function test_editor_can_open_own_association_panel(): void

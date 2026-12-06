@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Associazione\Pages\Tenancy\EditAssociationProfile;
+use App\Filament\Associazione\Pages\Tenancy\ScegliAssociazione;
 use App\Filament\Auth\Login;
 use App\Http\Middleware\SetCurrentAssociationFromPanel;
 use App\Models\Association;
@@ -22,6 +23,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -39,6 +41,10 @@ class AssociazionePanelProvider extends PanelProvider
             ->brandName('Volontariato Martina Franca')
             ->tenant(Association::class, slugAttribute: 'slug')
             ->tenantProfile(EditAssociationProfile::class)
+            // Registrata prima delle rotte /gestione/{slug}: lo slug è riservato.
+            ->authenticatedRoutes(function (): void {
+                Route::get('scegli-associazione', ScegliAssociazione::class)->name('scegli-associazione');
+            })
             ->tenantMiddleware([
                 SetCurrentAssociationFromPanel::class,
             ], isPersistent: true)

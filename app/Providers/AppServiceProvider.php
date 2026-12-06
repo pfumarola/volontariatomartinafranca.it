@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Auth\UtentiProvider;
+use App\Http\Controllers\Filament\RedirectToTenantController;
 use App\Http\Responses\LoginResponse;
 use App\Support\CurrentAssociation;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
+use Filament\Http\Controllers\RedirectToTenantController as FilamentRedirectToTenantController;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(CurrentAssociation::class);
         $this->app->bind(LoginResponseContract::class, LoginResponse::class);
+
+        // /gestione: chi gestisce più associazioni sceglie quale aprire.
+        $this->app->bind(FilamentRedirectToTenantController::class, RedirectToTenantController::class);
     }
 
     public function boot(): void
