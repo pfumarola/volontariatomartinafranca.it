@@ -28,7 +28,7 @@
                     @foreach ($posts as $post)
                         @php($post->setRelation('association', $association))
                         @foreach (array_values(array_filter([$post->imageUrl(), ...$post->galleryUrls()])) as $url)
-                            <a href="{{ $url }}" data-lightbox="articoli" data-didascalia="{{ $post->title }}" class="zoom relative block aspect-square bg-pietra-scura">
+                            <a href="{{ $url }}" data-lightbox="articoli" data-didascalia="{{ $post->title }}" class="zoom relative block aspect-square bg-fondo-scuro">
                                 <img src="{{ $url }}" alt="{{ $post->title }}" loading="lazy" class="size-full object-cover">
                             </a>
                         @endforeach

@@ -13,7 +13,7 @@
     in elenco (vedi .no-js in app.css), mai sovrapposte alla pagina.
 --}}
 @php($menuId = 'menu-'.\Illuminate\Support\Str::slug($label))
-<header data-menu class="sticky top-0 z-40 border-b border-linea bg-pietra no-js:static">
+<header data-menu class="sticky top-0 z-40 border-b border-linea bg-fondo no-js:static">
     <div class="contenitore flex min-h-[4.25rem] items-center justify-between gap-x-3 gap-y-2 py-2.5 no-js:flex-wrap xl:min-h-[4.75rem] xl:gap-x-8">
         {{ $brand }}
 

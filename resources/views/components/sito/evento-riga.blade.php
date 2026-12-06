@@ -28,7 +28,7 @@
         </p>
     </div>
     @if ($image = $post->imageUrl())
-        <div class="zoom hidden aspect-[4/3] w-36 shrink-0 overflow-hidden rounded-pannello bg-pietra-scura md:block lg:w-44">
+        <div class="zoom hidden aspect-[4/3] w-36 shrink-0 overflow-hidden rounded-pannello bg-fondo-scuro md:block lg:w-44">
             <img src="{{ $image }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-[400ms] group-hover:scale-[1.03] group-hover:duration-[600ms]">
         </div>
     @endif

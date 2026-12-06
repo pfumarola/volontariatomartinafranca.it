@@ -18,7 +18,7 @@
 |--------------------------------------------------------------------------
 |
 | Restyling seguendo le regole della Taste Skill (github.com/Leonxlnx/taste-skill):
-| interfaccia neutra al 90-95% (pietra e inchiostro), un solo colore d'azione
+| interfaccia neutra al 90-95% (bianco, grigi freddi e inchiostro), un solo colore d'azione
 | (il rosso), il colore vero arriva dalle foto delle associazioni.
 | Titoli in Bricolage a peso 400: li reggono la misura e la spaziatura
 | stretta, non il grassetto. Un solo pulsante pieno per vista, un solo raggio
@@ -31,14 +31,15 @@
     --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-pietra: #F5F2EC;
-    --color-pietra-scura: #ECE7DD;
-    --color-carta: #FBFAF7;
-    --color-linea: #DED8CC;
-    --color-bordo: #C9C1B2;
-    --color-inchiostro: #17202B;
-    --color-ardesia: #333C48;
-    --color-grigio: #5C6470;
+    /* Fondo bianco calce, superfici e linee in grigio freddo: niente beige. */
+    --color-fondo: #FFFFFF;
+    --color-fondo-scuro: #E7EAEE;
+    --color-superficie: #F2F4F6;
+    --color-linea: #DDE1E6;
+    --color-bordo: #BFC6CF;
+    --color-inchiostro: #141B24;
+    --color-ardesia: #303945;
+    --color-grigio: #59626F;
     --color-rosso: #B8361F;
     --color-rosso-scuro: #9A2D1A;
     --color-notte: #2B3542;
@@ -63,7 +64,7 @@
     }
 
     body {
-        @apply bg-pietra text-inchiostro font-sans antialiased;
+        @apply bg-fondo text-inchiostro font-sans antialiased;
         font-size: 1.0625rem;
         line-height: 1.6;
     }
@@ -105,7 +106,7 @@
 }
 
 @utility riquadro {
-    @apply rounded-riquadro border border-linea bg-carta;
+    @apply rounded-riquadro border border-linea bg-superficie;
 }
 
 @layer components {
@@ -417,7 +418,7 @@
 }
 
 .frase-attiva .parola-frase {
-    color: color-mix(in oklab, var(--color-inchiostro) 34%, var(--color-pietra));
+    color: color-mix(in oklab, var(--color-inchiostro) 34%, var(--color-superficie));
 }
 
 .frase-attiva .parola-frase.accesa {
@@ -478,7 +479,7 @@
     flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--color-pietra);
+    background: var(--color-fondo);
     animation: menu-entra 200ms var(--ease-ui);
 }
 

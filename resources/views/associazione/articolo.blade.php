@@ -18,7 +18,7 @@
             <div class="contenitore mb-12">
                 <dl class="grid gap-6 border-y border-linea py-6 sm:grid-cols-2 sm:py-8 lg:max-w-4xl">
                     <div class="flex gap-4">
-                        <x-sito.data :date="$post->event_starts_at" size="lg" class="w-16 shrink-0 rounded-pannello border border-linea bg-carta px-2 py-2.5" />
+                        <x-sito.data :date="$post->event_starts_at" size="lg" class="w-16 shrink-0 rounded-pannello border border-linea bg-superficie px-2 py-2.5" />
                         <div>
                             <dt class="etichetta">Quando</dt>
                             <dd class="mt-1 text-lg font-medium">
@@ -32,7 +32,7 @@
                     </div>
                     @if ($post->event_location || $post->event_address)
                         <div class="flex gap-4">
-                            <span class="flex size-16 shrink-0 items-center justify-center rounded-pannello border border-linea bg-carta text-ardesia"><x-sito.icona name="luogo" :size="26" /></span>
+                            <span class="flex size-16 shrink-0 items-center justify-center rounded-pannello border border-linea bg-superficie text-ardesia"><x-sito.icona name="luogo" :size="26" /></span>
                             <div>
                                 <dt class="etichetta">Dove</dt>
                                 <dd class="mt-1 text-lg font-medium">{{ $post->event_location }}</dd>
