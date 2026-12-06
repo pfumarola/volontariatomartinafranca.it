@@ -170,3 +170,104 @@ document.querySelectorAll('[data-filtro]').forEach((input) => {
         if (empty) empty.hidden = visible > 0;
     });
 });
+
+/* -------------------------------------------------------------------------
+ | Movimento (regole della Taste Skill): l'apertura entra una volta al
+ | caricamento, ogni pagina ha al massimo un "momento", il resto si muove
+ | solo al passaggio del puntatore (in app.css). Con "riduci movimento"
+ | o senza JavaScript tutto è già al suo posto.
+ * ---------------------------------------------------------------------- */
+
+const riduci = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Entrata: il titolo sale riga per riga da sotto una maschera (80 ms tra
+ | una riga e l'altra, al massimo 240 ms), poi testo e pulsanti. */
+function entrata(hero) {
+    const root = document.documentElement;
+    const h1 = hero.querySelector('h1');
+    // Troppo tardi (script lento) o movimento ridotto: il titolo è già visibile, niente entrata.
+    if (!h1 || riduci || !root.classList.contains('entrata') || root.classList.contains('entrata-scaduta')) return;
+
+    const originale = h1.innerHTML;
+    const parole = h1.textContent.trim().split(/\s+/);
+    h1.textContent = '';
+    const spans = parole.map((parola, i) => {
+        const esterna = document.createElement('span');
+        esterna.className = 'parola';
+        const interna = document.createElement('span');
+        interna.textContent = parola;
+        esterna.append(interna);
+        h1.append(esterna);
+        if (i < parole.length - 1) h1.append(' ');
+        return esterna;
+    });
+
+    // Righe dalla posizione verticale di ogni parola.
+    const tops = [...new Set(spans.map((s) => s.offsetTop))];
+    const passo = tops.length > 1 ? Math.min(80, 240 / (tops.length - 1)) : 0;
+    spans.forEach((s) => s.firstChild.style.setProperty('--ritardo', `${tops.indexOf(s.offsetTop) * passo}ms`));
+
+    const fineTitolo = (tops.length - 1) * passo + 350;
+    hero.querySelectorAll('[data-segue]').forEach((el, i) => el.style.setProperty('--ritardo', `${fineTitolo + i * 60}ms`));
+
+    root.classList.add('entrata-pronta');
+
+    // Finita l'entrata il titolo torna com'era (lettori di schermo, selezione, ridimensionamento).
+    setTimeout(() => { h1.innerHTML = originale; }, fineTitolo + 900);
+}
+
+const apertura = document.querySelector('[data-entrata]');
+if (apertura) entrata(apertura);
+
+/* Momento "la frase si accende": le parole passano all'inchiostro pieno
+ | mentre attraversano il centro dello schermo, e tornano risalendo. */
+document.querySelectorAll('[data-frase]').forEach((frase) => {
+    if (riduci) return;
+
+    const forte = frase.querySelector('[data-forte]')?.textContent.trim();
+    const parole = frase.textContent.trim().split(/\s+/);
+    frase.textContent = '';
+    const spans = parole.map((parola, i) => {
+        const span = document.createElement('span');
+        span.className = 'parola-frase';
+        span.textContent = parola;
+        if (forte && parola.replace(/[^\p{L}]/gu, '') === forte) span.dataset.forte = '';
+        frase.append(span);
+        if (i < parole.length - 1) frase.append(' ');
+        return span;
+    });
+    frase.classList.add('frase-attiva');
+
+    let richiesta = null;
+    function aggiorna() {
+        richiesta = null;
+        const linea = window.innerHeight * 0.55;
+        spans.forEach((span) => {
+            span.classList.toggle('accesa', span.getBoundingClientRect().top + span.offsetHeight / 2 < linea);
+        });
+    }
+
+    const osservatore = new IntersectionObserver(([voce]) => {
+        if (voce.isIntersecting) window.addEventListener('scroll', pianifica, { passive: true });
+        else window.removeEventListener('scroll', pianifica);
+        aggiorna();
+    });
+    function pianifica() {
+        if (!richiesta) richiesta = requestAnimationFrame(aggiorna);
+    }
+    osservatore.observe(frase);
+});
+
+/* Momento "la foto si sviluppa": una volta sola, quando entra nello schermo. */
+const daSviluppare = document.querySelectorAll('[data-sviluppa]');
+if (daSviluppare.length && !riduci && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('sviluppo-attivo');
+    const osservatore = new IntersectionObserver((voci) => {
+        voci.forEach((voce) => {
+            if (!voce.isIntersecting) return;
+            voce.target.classList.add('sviluppata');
+            osservatore.unobserve(voce.target);
+        });
+    }, { threshold: 0.45 });
+    daSviluppare.forEach((el) => osservatore.observe(el));
+}

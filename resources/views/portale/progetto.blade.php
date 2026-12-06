@@ -3,10 +3,10 @@
     finché manca si mostra il riassunto provvisorio.
 --}}
 <x-layouts.portale title="Il progetto" description="Perché è nato il sito comune delle associazioni di volontariato di Martina Franca.">
-    <x-sito.titolo-pagina title="Una casa comune, anche online" eyebrow="Il progetto" />
+    <x-sito.titolo-pagina title="Un sito comune per le associazioni di Martina Franca" eyebrow="Il progetto" />
 
-    <div class="contenitore grid gap-12 pb-16 sm:pb-20 lg:grid-cols-[1.4fr_1fr]">
-        <div class="testo text-lg">
+    <div class="contenitore grid gap-14 pb-20 sm:pb-28 lg:grid-cols-12 lg:gap-12">
+        <div class="testo text-lg lg:col-span-7">
             @if ($page && ! \App\Support\TestoRicco::isEmpty($page->body))
             {{ \App\Support\TestoRicco::render($page->body) }}
             @else
@@ -18,13 +18,12 @@
             @endif
         </div>
 
-        <aside class="flex flex-col gap-3 self-start">
-            <div class="su-scuro rounded-[1.25rem] bg-blu p-6 text-white">
-                <p class="titolo-display text-[3.5rem] leading-none">{{ $memberCount }}</p>
-                <p class="mt-2">associazioni nella rete</p>
+        <aside class="flex flex-col gap-3 self-start border-t border-inchiostro pt-6 lg:col-span-4 lg:col-start-9">
+            <p class="t-h3">Oggi la rete conta {{ $memberCount }} associazioni.</p>
+            <div class="mt-4 flex flex-col gap-3">
+                <a href="{{ route('moduli.volontario') }}" class="pulsante-pieno">Diventa volontario</a>
+                <a href="{{ route('associazioni') }}" class="pulsante-bordo">Conosci le associazioni</a>
             </div>
-            <a href="{{ route('associazioni') }}" class="pulsante-bordo">Conosci le associazioni</a>
-            <a href="{{ route('moduli.volontario') }}" class="pulsante-rosso">Diventa volontario</a>
         </aside>
     </div>
 </x-layouts.portale>

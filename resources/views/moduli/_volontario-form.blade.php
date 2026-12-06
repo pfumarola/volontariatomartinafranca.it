@@ -1,6 +1,6 @@
 {{-- Modulo aspiranti volontari: pagina dedicata e home del portale. --}}
 <form method="post" action="{{ route('moduli.volontario.invia') }}#volontario" novalidate
-    class="relative grid gap-4 rounded-[1.25rem] bg-white p-5 text-inchiostro sm:grid-cols-2 sm:p-7">
+    class="riquadro relative grid gap-5 p-5 text-inchiostro sm:grid-cols-2 sm:p-8">
     @if ($compact ?? false)
         <x-sito.esito class="sm:col-span-2" />
     @endif
@@ -8,7 +8,7 @@
     @include('moduli._campi-comuni')
 
     <div class="flex flex-col gap-1.5">
-        <label for="association_id" class="text-sm font-semibold">Associazione</label>
+        <label for="association_id" class="text-sm font-medium">Associazione</label>
         <select id="association_id" name="association_id" class="campo-input" @error('association_id') aria-invalid="true" @enderror>
             <option value="">Non so ancora, consigliatemi</option>
             @foreach ($associations as $item)

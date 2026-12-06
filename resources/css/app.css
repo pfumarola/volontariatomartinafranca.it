@@ -10,50 +10,70 @@
 @source '../**/*.js';
 
 @custom-variant no-js (.no-js &);
+@custom-variant puntatore (@media (hover: hover) and (pointer: fine));
 
 /*
-| Palette della proposta grafica approvata: fondo pietra, inchiostro,
-| rosso e blu. Unica per tutto il sito: le associazioni non cambiano colori.
+|--------------------------------------------------------------------------
+| Sistema grafico
+|--------------------------------------------------------------------------
+|
+| Restyling seguendo le regole della Taste Skill (github.com/Leonxlnx/taste-skill):
+| interfaccia neutra al 90-95% (pietra e inchiostro), un solo colore d'azione
+| (il rosso), il colore vero arriva dalle foto delle associazioni.
+| Titoli in Bricolage a peso 400: li reggono la misura e la spaziatura
+| stretta, non il grassetto. Un solo pulsante pieno per vista, un solo raggio
+| per tipo di elemento, una sola linea sottile.
+|
+| Unico per tutto il sito: le associazioni cambiano i contenuti, non i colori.
+|
 */
 @theme {
     --font-sans: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
     --color-pietra: #F5F2EC;
-    --color-pietra-scura: #E8E2D6;
-    --color-sabbia: #D9D2C3;
-    --color-linea: #E2DDD3;
-    --color-bordo: #CFC8BA;
+    --color-pietra-scura: #ECE7DD;
+    --color-carta: #FBFAF7;
+    --color-linea: #DED8CC;
+    --color-bordo: #C9C1B2;
     --color-inchiostro: #17202B;
-    --color-ardesia: #3A4350;
-    --color-grigio: #5A6370;
+    --color-ardesia: #333C48;
+    --color-grigio: #5C6470;
     --color-rosso: #B8361F;
-    --color-rosso-scuro: #962C19;
+    --color-rosso-scuro: #9A2D1A;
+    --color-notte: #2B3542;
+    --color-nebbia: #B6BCC5;
+
+    /* Restano solo per il marchio della rete (tre persone colorate). */
     --color-blu: #1F3A5F;
-    --color-blu-chiaro: #D3DCE8;
     --color-ocra: #E0A21B;
-    --color-notte: #2E3946;
-    --color-nebbia: #B9BEC6;
+
+    --radius-controllo: 0.5rem;
+    --radius-pannello: 0.75rem;
+    --radius-riquadro: 1.25rem;
+
+    --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-entrata: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
     html {
         -webkit-text-size-adjust: 100%;
-        scroll-padding-top: 5rem;
+        scroll-padding-top: 5.5rem;
     }
 
     body {
         @apply bg-pietra text-inchiostro font-sans antialiased;
         font-size: 1.0625rem;
-        line-height: 1.55;
+        line-height: 1.6;
     }
 
-    a {
-        @apply decoration-1 underline-offset-[3px];
+    h1, h2, h3 {
+        hyphens: manual;
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-blu);
+        outline: 2px solid var(--color-rosso);
         outline-offset: 2px;
     }
 
@@ -65,59 +85,174 @@
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;
+            animation-delay: 0ms !important;
             transition-duration: 0.01ms !important;
             scroll-behavior: auto !important;
         }
     }
 }
 
+@utility titolo-display {
+    @apply font-display font-normal text-balance;
+    font-variation-settings: 'opsz' 96;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+}
+
 @utility pulsante {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold no-underline transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-controllo px-6 text-base leading-tight font-medium no-underline select-none;
+    transition: background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), color 150ms var(--ease-ui), transform 150ms var(--ease-ui);
+}
+
+@utility riquadro {
+    @apply rounded-riquadro border border-linea bg-carta;
 }
 
 @layer components {
     .contenitore {
-        @apply mx-auto w-full max-w-[77.5rem] px-5 sm:px-6;
+        @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-12;
     }
 
-    .titolo-display {
-        @apply font-display font-extrabold tracking-[-0.02em];
-        font-variation-settings: 'opsz' 96;
-    }
+    /* Titoli: una sola scala per tutto il sito. */
 
-    .occhiello {
-        @apply text-sm font-semibold uppercase tracking-[0.08em] text-rosso;
-    }
+    .t-h1 { @apply titolo-display text-[2.5rem] sm:text-[3.5rem] lg:text-[4.5rem]; }
+    .t-h2 { @apply titolo-display text-[1.875rem] sm:text-[2.5rem] lg:text-[3rem]; letter-spacing: -0.03em; line-height: 1.06; }
+    .t-h3 { @apply font-display font-normal text-2xl leading-[1.15] tracking-[-0.02em] sm:text-[1.75rem]; font-variation-settings: 'opsz' 48; }
+    .t-scheda { @apply font-display text-lg leading-[1.25] font-medium tracking-[-0.01em] text-balance sm:text-xl; font-variation-settings: 'opsz' 24; }
+    .t-lead { @apply text-lg leading-[1.55] text-ardesia sm:text-xl; }
+    .etichetta { @apply text-sm leading-snug font-medium text-grigio; }
+
+    /*
+     | Pulsanti: un pieno (rosso, l'azione principale) e un secondario a filo.
+     | Al passaggio salgono di 1px e il colore scurisce; alla pressione affondano.
+     */
 
     .pulsante-pieno {
-        @apply pulsante bg-inchiostro text-white hover:bg-blu;
-    }
-
-    .pulsante-rosso {
-        @apply pulsante bg-rosso text-white hover:bg-rosso-scuro;
+        @apply pulsante bg-rosso text-white;
     }
 
     .pulsante-bordo {
-        @apply pulsante border-[1.5px] border-inchiostro text-inchiostro hover:bg-inchiostro hover:text-white;
+        @apply pulsante border border-inchiostro/70 text-inchiostro;
     }
 
-    .scheda {
-        @apply rounded-[1.125rem] border border-linea bg-white;
+    .su-scuro .pulsante-bordo {
+        @apply border-white/60 text-white;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        :is(.pulsante, .pulsante-pieno, .pulsante-bordo):hover { transform: translateY(-1px); }
+        .pulsante-pieno:hover { background-color: color-mix(in oklab, var(--color-rosso) 86%, var(--color-inchiostro)); }
+        .pulsante-bordo:hover { border-color: var(--color-inchiostro); background-color: color-mix(in oklab, var(--color-inchiostro) 5%, transparent); }
+        .su-scuro .pulsante-bordo:hover { border-color: #FFFFFF; background-color: rgb(255 255 255 / 0.08); }
+    }
+
+    :is(.pulsante, .pulsante-pieno, .pulsante-bordo):active {
+        transform: translateY(1px) scale(0.985);
+        transition-duration: 90ms;
+    }
+
+    /*
+     | Link nel testo: poggiano su una linea leggera e al passaggio una linea
+     | d'inchiostro si disegna da sinistra a destra.
+     */
+    .link,
+    .testo a {
+        @apply font-medium text-inchiostro no-underline;
+        background-image: linear-gradient(currentColor, currentColor), linear-gradient(color-mix(in oklab, currentColor 28%, transparent), color-mix(in oklab, currentColor 28%, transparent));
+        background-size: 0% 1px, 100% 1px;
+        background-position: 0 calc(50% + 0.78em), 0 calc(50% + 0.78em);
+        background-repeat: no-repeat;
+        transition: background-size 150ms var(--ease-ui);
+    }
+
+    .link:hover,
+    .testo a:hover,
+    .link:focus-visible {
+        background-size: 100% 1px, 100% 1px;
+    }
+
+    /* Voci di menu e del piede: nude, al passaggio una linea 4px sotto. */
+    .voce {
+        @apply no-underline;
+        background-image: linear-gradient(currentColor, currentColor);
+        background-size: 0% 1px;
+        background-position: 0 calc(50% + 0.8em);
+        background-repeat: no-repeat;
+        transition: background-size 150ms var(--ease-ui), color 150ms var(--ease-ui);
+    }
+
+    .voce:hover {
+        background-size: 100% 1px;
+    }
+
+    /*
+     | Riquadri con link: salgono di 2px, il bordo scurisce;
+     | la foto dentro si ingrandisce appena, senza uscire dalla cornice.
+     */
+
+    .riquadro-link {
+        @apply riquadro relative;
+        transition: transform 180ms var(--ease-ui), border-color 180ms var(--ease-ui), box-shadow 180ms var(--ease-ui);
+    }
+
+    .zoom {
+        @apply overflow-hidden;
+    }
+
+    .zoom img {
+        transition: transform 400ms var(--ease-ui);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .riquadro-link:hover {
+            transform: translateY(-2px);
+            border-color: var(--color-bordo);
+            box-shadow: 0 12px 24px -12px rgb(23 32 43 / 0.10);
+        }
+
+        .zoom:hover img,
+        .riquadro-link:hover .zoom img {
+            transform: scale(1.03);
+            transition-duration: 600ms;
+        }
+    }
+
+    .riquadro-link:has(a:focus-visible) {
+        outline: 2px solid var(--color-rosso);
+        outline-offset: 2px;
+    }
+
+    .riquadro-link a:focus-visible {
+        outline: none;
+    }
+
+    /* Righe di elenco chiuse da una linea sottile. */
+    .righe > * {
+        @apply border-t border-linea;
+    }
+
+    .righe > :last-child {
+        @apply border-b;
     }
 
     /* Campi dei moduli */
     .campo-etichetta {
-        @apply flex flex-col gap-1.5 text-sm font-semibold;
+        @apply flex flex-col gap-1.5 text-sm font-medium;
     }
 
     .campo-input {
-        @apply min-h-12 w-full rounded-[0.625rem] border border-bordo bg-white px-3 text-base font-normal text-inchiostro;
+        @apply min-h-12 w-full rounded-controllo border border-bordo bg-white px-3.5 text-base font-normal text-inchiostro;
+        transition: border-color 140ms var(--ease-ui), box-shadow 140ms var(--ease-ui);
     }
 
     .campo-input:focus {
-        @apply border-blu;
-        outline: 2px solid var(--color-blu);
-        outline-offset: 0;
+        @apply border-inchiostro;
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-rosso) 22%, transparent);
+    }
+
+    .campo-input[aria-invalid='true'] {
+        @apply border-rosso;
     }
 
     .campo-errore {
@@ -127,7 +262,7 @@
     /* Testo libero scritto dalle associazioni (editor del pannello). */
     .testo {
         @apply text-ardesia;
-        max-width: 68ch;
+        max-width: 66ch;
     }
 
     .testo > * + * {
@@ -137,22 +272,15 @@
     .testo h2,
     .testo h3,
     .testo h4 {
-        @apply font-display font-bold text-inchiostro;
+        @apply font-display font-normal text-inchiostro;
+        letter-spacing: -0.02em;
         line-height: 1.2;
         margin-top: 1.6em;
     }
 
-    .testo h2 { font-size: 1.6rem; }
-    .testo h3 { font-size: 1.3rem; }
-    .testo h4 { font-size: 1.1rem; }
-
-    .testo a {
-        @apply font-medium text-blu underline;
-    }
-
-    .testo a:hover {
-        @apply text-rosso;
-    }
+    .testo h2 { font-size: 1.75rem; }
+    .testo h3 { font-size: 1.375rem; }
+    .testo h4 { font-size: 1.125rem; font-weight: 500; }
 
     .testo strong {
         @apply font-semibold text-inchiostro;
@@ -171,16 +299,17 @@
     }
 
     .testo li::marker {
-        @apply text-rosso;
+        @apply text-grigio;
     }
 
     .testo blockquote {
-        @apply border-y border-linea py-4 font-display text-xl font-semibold text-inchiostro;
+        @apply border-l-2 border-inchiostro pl-5 font-display text-2xl leading-snug text-inchiostro;
+        letter-spacing: -0.02em;
     }
 
     .testo img,
     .testo figure {
-        @apply h-auto max-w-full rounded-2xl;
+        @apply h-auto max-w-full rounded-pannello;
     }
 
     .testo figcaption {
@@ -202,13 +331,126 @@
     }
 
     .testo iframe {
-        @apply aspect-video h-auto w-full rounded-2xl;
+        @apply aspect-video h-auto w-full rounded-pannello;
     }
 }
 
 /* Il pannello del menu si chiude da solo se manca JavaScript: vedi menu.blade.php. */
 [x-cloak] {
     display: none !important;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Entrata dell'apertura
+|--------------------------------------------------------------------------
+|
+| Una volta al caricamento: il titolo sale riga per riga da sotto una
+| maschera, poi testo e pulsanti salgono di 12px, la foto si assesta
+| da 1.05 a 1. Poi tutto sta fermo. Senza JavaScript e con "riduci
+| movimento" la pagina è già completa: .entrata la mette solo app.js.
+|
+*/
+
+.entrata [data-entrata] h1 {
+    visibility: hidden;
+}
+
+.entrata.entrata-pronta [data-entrata] h1,
+.entrata-scaduta [data-entrata] h1 {
+    visibility: visible;
+}
+
+.entrata-pronta [data-entrata] .parola {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.entrata-pronta [data-entrata] .parola > span {
+    display: inline-block;
+    animation: parola-sale 700ms var(--ease-entrata) both;
+    animation-delay: var(--ritardo, 0ms);
+}
+
+.entrata-pronta [data-entrata] [data-segue] {
+    animation: segue-sale 520ms var(--ease-entrata) both;
+    animation-delay: var(--ritardo, 400ms);
+}
+
+.entrata-pronta [data-entrata] [data-foto] img {
+    animation: foto-assesta 1100ms var(--ease-entrata) both;
+}
+
+@keyframes parola-sale {
+    from { transform: translateY(105%); }
+    to { transform: none; }
+}
+
+@keyframes segue-sale {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes foto-assesta {
+    from { transform: scale(1.05); }
+    to { transform: none; }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Momento: la frase che si accende
+|--------------------------------------------------------------------------
+|
+| Una frase grande riposa a mezzo inchiostro e passa all'inchiostro pieno
+| parola per parola mentre attraversa il centro dello schermo; una parola
+| prende il rosso. Torna indietro risalendo. Senza script e con "riduci
+| movimento" è tutta in inchiostro.
+|
+*/
+
+.frase-accesa .parola-frase {
+    transition: color 220ms linear;
+}
+
+.frase-attiva .parola-frase {
+    color: color-mix(in oklab, var(--color-inchiostro) 34%, var(--color-pietra));
+}
+
+.frase-attiva .parola-frase.accesa {
+    color: var(--color-inchiostro);
+}
+
+.frase-attiva .parola-frase.accesa[data-forte],
+.frase-accesa:not(.frase-attiva) [data-forte] {
+    color: var(--color-rosso);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Momento: la foto che si sviluppa
+|--------------------------------------------------------------------------
+|
+| Una volta sola, quando entra nello schermo: da una stampa grigia e
+| slavata emergono prima gli scuri, poi il colore (1,6 s).
+|
+*/
+
+.sviluppo-attivo [data-sviluppa] img {
+    filter: grayscale(1) contrast(0.55) brightness(1.25);
+}
+
+.sviluppo-attivo [data-sviluppa].sviluppata img {
+    animation: sviluppa 1600ms var(--ease-entrata) both;
+}
+
+@keyframes sviluppa {
+    0% { filter: grayscale(1) contrast(0.55) brightness(1.25); }
+    45% { filter: grayscale(0.85) contrast(1.05) brightness(1); }
+    100% { filter: none; }
 }
 
 /*
@@ -237,8 +479,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-pietra);
-    border-top: 1px solid var(--color-linea);
-    animation: menu-entra 160ms ease-out;
+    animation: menu-entra 200ms var(--ease-ui);
 }
 
 @keyframes menu-entra {

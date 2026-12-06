@@ -3,11 +3,11 @@
         Statuto, bilanci, moduli e altri documenti dell'associazione da scaricare.
     </x-sito.titolo-pagina>
 
-    <div class="contenitore pb-16 sm:pb-20">
+    <div class="contenitore pb-20 sm:pb-28">
         @if ($documents->isNotEmpty())
-            <div class="max-w-4xl rounded-[1.25rem] border border-linea bg-white p-5 sm:p-7">
+            <div class="max-w-4xl">
                 @if ($documents->count() > 6)
-                    <div hidden class="mb-4">
+                    <div hidden class="mb-6 max-w-md">
                         <label for="filtro-documenti" class="sr-only">Cerca tra i documenti</label>
                         <div class="relative">
                             <x-sito.icona name="cerca" :size="18" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-grigio" />

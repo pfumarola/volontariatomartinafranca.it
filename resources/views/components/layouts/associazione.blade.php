@@ -8,12 +8,12 @@
     {{-- Barra della rete: sempre raggiungibile, anche dal telefono. --}}
     <div class="su-scuro bg-inchiostro text-sm text-[#E9E6DF]">
         <div class="contenitore flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex min-h-11 items-center gap-1.5 text-[#E9E6DF] no-underline hover:underline">
+            <a href="{{ route('home') }}" class="voce flex min-h-11 items-center gap-1.5 text-[#E9E6DF]">
                 <x-sito.icona name="indietro" :size="16" />
                 <span class="sm:hidden">{{ config('portale.nome') }}</span>
                 <span class="hidden sm:inline">{{ config('portale.nome') }} · {{ config('portale.luogo') }}</span>
             </a>
-            <a href="{{ route('associazioni') }}" class="flex min-h-11 items-center text-[#E9E6DF] no-underline hover:underline">Tutte le associazioni</a>
+            <a href="{{ route('associazioni') }}" class="voce flex min-h-11 items-center text-[#E9E6DF]">Tutte le associazioni</a>
         </div>
     </div>
 
@@ -25,11 +25,11 @@
         <x-slot:brand>
             <a href="{{ $association->url() }}" class="flex min-h-12 min-w-0 flex-1 items-center gap-3 no-underline xl:flex-none">
                 <x-sito.logo-associazione :association="$association" size="md" />
-                <span class="min-w-0 font-display text-lg leading-tight font-extrabold text-balance sm:text-[1.375rem]">{{ $association->name }}</span>
+                <span class="min-w-0 font-display text-[1.125rem] leading-tight font-medium tracking-[-0.015em] text-balance sm:text-[1.25rem]">{{ $association->name }}</span>
             </a>
         </x-slot:brand>
         <x-slot:extra>
-            <p class="text-sm text-grigio">Fa parte della rete <a href="{{ route('home') }}" class="font-semibold text-inchiostro">{{ config('portale.nome') }}</a> di {{ config('portale.luogo') }}.</p>
+            <p class="text-sm text-grigio">Fa parte della rete <a href="{{ route('home') }}" class="link">{{ config('portale.nome') }}</a> di {{ config('portale.luogo') }}.</p>
         </x-slot:extra>
     </x-sito.intestazione>
 
@@ -37,21 +37,25 @@
         {{ $slot }}
     </main>
 
-    <footer class="su-scuro bg-inchiostro text-sm text-nebbia">
-        <div class="contenitore flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:justify-between">
+    <footer class="su-scuro bg-inchiostro text-[0.9375rem] text-nebbia">
+        <div class="contenitore grid gap-8 py-12 sm:grid-cols-[1.4fr_1fr] sm:py-16">
             <div>
-                <p class="font-display text-lg font-extrabold text-white">{{ $association->name }}</p>
-                <ul class="mt-2 space-y-1">
-                    @if ($association->address)<li>{{ $association->address }}</li>@endif
-                    @if ($association->phone)<li><a href="{{ $association->telephoneHref() }}" class="text-[#E9E6DF]">{{ $association->phone }}</a></li>@endif
-                    @if ($association->email)<li><a href="mailto:{{ $association->email }}" class="break-all text-[#E9E6DF]">{{ $association->email }}</a></li>@endif
-                </ul>
+                <p class="font-display text-[1.75rem] leading-tight tracking-[-0.025em] text-white sm:text-[2.25rem]">{{ $association->name }}</p>
+                @if ($association->short_description)
+                    <p class="mt-3 max-w-[44ch]">{{ $association->short_description }}</p>
+                @endif
             </div>
-            <p class="max-w-[34ch]">Parte della rete <a href="{{ route('home') }}" class="text-[#E9E6DF]">{{ config('portale.nome') }} · {{ config('portale.luogo') }}</a>, coordinata dal {{ config('portale.cav.nome') }}.</p>
+            <ul class="space-y-1.5 sm:pt-2">
+                @if ($association->address)<li>{{ $association->address }}</li>@endif
+                @if ($association->phone)<li><a href="{{ $association->telephoneHref() }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ $association->phone }}</a></li>@endif
+                @if ($association->email)<li><a href="mailto:{{ $association->email }}" class="voce inline-flex min-h-11 items-center break-all text-[#E9E6DF]">{{ $association->email }}</a></li>@endif
+                <li><a href="{{ $association->url('contatti') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Scrivi all'associazione</a></li>
+            </ul>
         </div>
-        <div class="contenitore flex flex-wrap gap-x-6 gap-y-2 border-t border-notte py-5 text-[0.8125rem]">
-            <a href="{{ route('privacy') }}" class="text-[#E9E6DF]">Privacy</a>
-            <a href="{{ url('gestione/'.$association->slug) }}" class="text-[#E9E6DF]">Area associazione</a>
-        </div>
+        <div class="contenitore"><div class="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-notte py-4 text-[0.8125rem]">
+            <span>Parte della rete <a href="{{ route('home') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ config('portale.nome') }} · {{ config('portale.luogo') }}</a>, coordinata dal {{ config('portale.cav.nome') }}</span>
+            <a href="{{ route('privacy') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF] sm:ml-auto">Privacy</a>
+            <a href="{{ url('gestione/'.$association->slug) }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Area associazione</a>
+        </div></div>
     </footer>
 </x-layouts.base>

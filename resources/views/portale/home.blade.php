@@ -1,94 +1,106 @@
 <x-layouts.portale>
-    {{-- Apertura --}}
-    <section class="contenitore grid items-center gap-10 pt-10 pb-14 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-20">
-        <div>
-            <p class="occhiello mb-4">Rete del volontariato · {{ config('portale.cav.nome') }}</p>
-            <h1 class="titolo-display text-[2.75rem] leading-[0.98] text-balance sm:text-6xl lg:text-[5.25rem]">Le associazioni di Martina Franca, in un solo posto.</h1>
-            <p class="mt-6 max-w-[34ch] text-[1.1875rem] text-ardesia">Scopri chi fa cosa in città, segui gli eventi della rete e scegli dove mettere a disposizione il tuo tempo.</p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="#volontario" class="pulsante-pieno">Voglio fare volontariato</a>
+    {{-- Apertura: cosa è il sito, per chi, con un dato vero; le foto sono quelle della rete. --}}
+    <section data-entrata aria-labelledby="titolo-home" class="contenitore grid items-center gap-10 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:min-h-[calc(100svh-4.75rem)] lg:grid-cols-12 lg:gap-12 lg:py-16">
+        <div @class(['lg:col-span-6' => $photos, 'lg:col-span-10' => ! $photos])>
+            <h1 id="titolo-home" class="t-h1 lg:text-[5rem]">Il volontariato a Martina Franca</h1>
+            <p data-segue class="t-lead mt-6 max-w-[38ch] text-pretty">{{ $memberCount }} associazioni in rete: chi sono, cosa organizzano e come dare una mano, anche solo per qualche ora.</p>
+            <div data-segue class="mt-9 flex flex-col gap-3 sm:flex-row">
+                <a href="#volontario" class="pulsante-pieno">Diventa volontario</a>
                 <a href="{{ route('associazioni') }}" class="pulsante-bordo">Trova un'associazione</a>
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            @if ($next = $upcoming->first())
-                <a href="{{ $next->url() }}" class="group col-span-2 flex flex-col justify-between gap-6 rounded-[1.25rem] border border-linea bg-white p-5 no-underline sm:col-span-1 sm:row-span-2 sm:p-6">
-                    <span class="text-sm font-semibold text-rosso">Il prossimo appuntamento</span>
-                    <span class="flex flex-col gap-3">
-                        <x-sito.data :date="$next->event_starts_at" size="lg" class="items-start! text-left" />
-                        <span class="font-display text-2xl leading-tight font-bold text-balance group-hover:text-rosso">{{ $next->title }}</span>
-                        <span class="text-sm text-grigio">{{ $next->association->name }}@if ($next->event_location) · {{ $next->event_location }}@endif</span>
-                    </span>
-                </a>
-            @else
-                <a href="{{ route('eventi') }}" class="group col-span-2 flex flex-col justify-between gap-6 rounded-[1.25rem] border border-linea bg-white p-5 no-underline sm:col-span-1 sm:row-span-2 sm:p-6">
-                    <span class="text-sm font-semibold text-rosso">Eventi della rete</span>
-                    <span class="font-display text-2xl leading-tight font-bold text-balance group-hover:text-rosso">Incontri, raccolte, giornate in piazza: tutto quello che organizzano le associazioni.</span>
-                </a>
-            @endif
-
-            <div class="su-scuro flex min-h-44 flex-col justify-between gap-4 rounded-[1.25rem] bg-blu p-5 text-white sm:min-h-52">
-                <span class="titolo-display text-[3.5rem] leading-none">{{ $memberCount }}</span>
-                <span class="text-[0.9375rem]">associazioni nella rete, dal soccorso alla cultura</span>
+        @if ($photos)
+            <div data-foto @class([
+                'grid gap-2 lg:col-span-6',
+                'sm:grid-cols-[1.35fr_1fr] sm:grid-rows-2' => count($photos) === 3,
+                'sm:grid-cols-2' => count($photos) === 2,
+            ])>
+                @foreach ($photos as $i => $photo)
+                    <div @class([
+                        'overflow-hidden rounded-pannello bg-pietra-scura',
+                        'aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-[26rem] lg:min-h-[34rem]' => $i === 0 && count($photos) === 3,
+                        'aspect-[4/3] lg:aspect-[3/4]' => count($photos) === 2,
+                        'aspect-[3/2] lg:aspect-[16/9]' => count($photos) === 1,
+                        'hidden aspect-[4/3] sm:block sm:aspect-auto' => $i > 0 && count($photos) === 3,
+                        'hidden sm:block' => $i > 0 && count($photos) === 2,
+                    ])>
+                        <img src="{{ $photo['url'] }}" alt="{{ $photo['alt'] }}" @if ($i > 0) loading="lazy" @endif class="size-full object-cover">
+                    </div>
+                @endforeach
             </div>
-
-            <a href="{{ route('moduli.iscrizione-associazione') }}" class="group flex min-h-44 flex-col justify-between gap-4 rounded-[1.25rem] bg-sabbia p-5 no-underline sm:min-h-52">
-                <x-sito.icona name="freccia-destra" :size="28" class="transition-transform group-hover:translate-x-1" />
-                <span class="font-display text-lg leading-tight font-bold">La tua associazione non c'è? Entra nella rete</span>
-            </a>
-        </div>
+        @endif
     </section>
 
     {{-- Eventi --}}
-    <section id="eventi" class="border-y border-linea bg-white">
-        <div class="contenitore py-14 sm:py-[4.5rem]">
-            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <h2 class="titolo-display text-[2rem] sm:text-5xl">{{ $upcoming->isNotEmpty() ? 'Prossimi eventi' : 'Dalla rete' }}</h2>
-                <a href="{{ route('eventi') }}" class="flex min-h-11 items-center gap-1.5 font-semibold">Tutti gli eventi <x-sito.icona name="freccia-destra" :size="18" /></a>
+    <section id="eventi" aria-labelledby="titolo-eventi" class="border-t border-linea">
+        <div class="contenitore py-16 sm:py-24">
+            <div class="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-12">
+                <h2 id="titolo-eventi" class="t-h2">{{ $upcoming->isNotEmpty() ? 'Prossimi eventi' : 'Dalla rete' }}</h2>
+                <a href="{{ route('eventi') }}" class="link inline-flex min-h-11 items-center">Tutti gli eventi</a>
             </div>
 
             @php($cards = $upcoming->isNotEmpty() ? $upcoming : $latest)
             @if ($cards->isNotEmpty())
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($cards as $post)
                         <x-sito.evento-scheda :post="$post" />
                     @endforeach
                 </div>
             @else
-                <x-sito.vuoto>Al momento non ci sono eventi in programma. Torna a trovarci presto.</x-sito.vuoto>
+                <x-sito.vuoto>Al momento non ci sono eventi in programma.</x-sito.vuoto>
             @endif
         </div>
     </section>
 
-    {{-- Associazioni --}}
-    <section id="associazioni" class="contenitore py-14 sm:py-[4.5rem]">
-        <h2 class="titolo-display text-[2rem] sm:text-5xl">Le associazioni</h2>
-        <p class="mt-3 mb-7 max-w-[60ch] text-ardesia">Ogni associazione cura il proprio spazio: chi è, cosa fa, i suoi eventi e i documenti.</p>
-
-        @if (count($areas) > 1)
-            <x-sito.filtro-ambiti :areas="$areas" class="mb-7" />
-        @endif
-
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($associations->take(12) as $item)
-                <x-sito.associazione-scheda :association="$item" />
-            @endforeach
+    {{-- Il progetto, in una frase che si accende scorrendo (il momento della pagina). --}}
+    <section aria-labelledby="titolo-frase" class="border-t border-linea bg-carta">
+        <div class="contenitore py-20 sm:py-32">
+            <h2 id="titolo-frase" class="etichetta mb-8">Il progetto</h2>
+            <p data-frase class="frase-accesa max-w-[22ch] font-display text-[2.125rem] leading-[1.1] tracking-[-0.03em] text-inchiostro sm:text-[3.25rem] lg:max-w-[24ch] lg:text-[4rem]">
+                Dal 2018 le associazioni del Coordinamento hanno un sito <span data-forte>comune</span>: ognuna racconta cosa fa, e chi vuole dare una mano sa a chi rivolgersi.
+            </p>
+            <a href="{{ route('progetto') }}" class="link mt-10 inline-flex min-h-11 items-center text-lg">Come è nato il progetto</a>
         </div>
+    </section>
 
-        @if ($associations->count() > 12)
-            <a href="{{ route('associazioni') }}" class="pulsante-bordo mt-7">Vedi tutte le {{ $associations->count() }} associazioni</a>
-        @endif
+    {{-- Associazioni --}}
+    <section id="associazioni" aria-labelledby="titolo-associazioni" class="border-t border-linea">
+        <div class="contenitore py-16 sm:py-24">
+            <div class="mb-10 grid gap-4 lg:grid-cols-12 lg:items-end">
+                <h2 id="titolo-associazioni" class="t-h2 lg:col-span-6">Le associazioni</h2>
+                <p class="max-w-[48ch] text-ardesia lg:col-span-6 lg:justify-self-end">Ognuna ha il suo spazio sul sito: chi è, cosa fa, i suoi eventi e i documenti.</p>
+            </div>
+
+            @if (count($areas) > 1)
+                <x-sito.filtro-ambiti :areas="$areas" class="mb-8" />
+            @endif
+
+            <div class="grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+                @foreach ($associations->take(12) as $item)
+                    <x-sito.associazione-scheda :association="$item" />
+                @endforeach
+            </div>
+
+            <div class="mt-10 flex flex-col gap-4 border-t border-linea pt-8 sm:flex-row sm:items-center sm:justify-between">
+                @if ($associations->count() > 12)
+                    <a href="{{ route('associazioni') }}" class="pulsante-bordo">Vedi tutte le {{ $associations->count() }} associazioni</a>
+                @endif
+                <p class="text-ardesia">La tua associazione non c'è? <a href="{{ route('moduli.iscrizione-associazione') }}" class="link">Iscrivila alla rete</a></p>
+            </div>
+        </div>
     </section>
 
     {{-- Diventa volontario --}}
-    <section id="volontario" class="su-scuro bg-rosso text-white">
-        <div class="contenitore grid gap-10 py-14 sm:py-[4.5rem] lg:grid-cols-[1fr_1.15fr] lg:gap-12">
-            <div>
-                <h2 class="titolo-display text-[2.25rem] leading-[1.02] text-balance sm:text-[3.5rem]">Hai qualche ora libera? C'è chi la aspetta.</h2>
-                <p class="mt-5 max-w-[38ch] text-lg">Scegli un'associazione e lascia i tuoi recapiti: ti richiameranno loro per conoscerti.</p>
+    <section id="volontario" aria-labelledby="titolo-volontario" class="su-scuro bg-inchiostro text-white">
+        <div class="contenitore grid gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:gap-12">
+            <div class="lg:col-span-5">
+                <h2 id="titolo-volontario" class="t-h2">Offri qualche ora a un'associazione</h2>
+                <p class="mt-6 max-w-[40ch] text-lg text-[#D9DDE3]">Lascia nome e recapiti e, se vuoi, scegli l'associazione: ti ricontatta lei. Se non sai quale, ti aiuta il {{ config('portale.cav.nome') }}.</p>
             </div>
-            @include('moduli._volontario-form', ['associations' => $volunteerAssociations, 'selectedAssociationId' => null, 'compact' => true])
+            <div class="lg:col-span-7">
+                @include('moduli._volontario-form', ['associations' => $volunteerAssociations, 'selectedAssociationId' => null, 'compact' => true])
+            </div>
         </div>
     </section>
 </x-layouts.portale>
