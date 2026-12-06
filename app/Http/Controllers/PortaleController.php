@@ -6,6 +6,7 @@ use App\Enums\ActivityArea;
 use App\Models\Association;
 use App\Models\PortalPage;
 use App\Models\Post;
+use App\Support\TestiPortale;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,6 +32,7 @@ class PortaleController extends Controller
             : new Collection;
 
         $associations = Association::query()->visibleInDirectory()->ordered()->get();
+        $memberCount = Association::query()->where('is_published', true)->count();
 
         return view('portale.home', [
             'photos' => $this->networkPhotos($associations),
@@ -38,7 +40,7 @@ class PortaleController extends Controller
             'latest' => $latest,
             'associations' => $associations,
             'areas' => $this->areasOf($associations),
-            'memberCount' => Association::query()->where('is_published', true)->count(),
+            'memberLabel' => TestiPortale::associazioni($memberCount),
             'volunteerAssociations' => Association::query()->acceptingVolunteers()->ordered()->get(['id', 'name']),
         ]);
     }

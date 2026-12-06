@@ -1,7 +1,7 @@
 {{-- Contatti del mini sito: recapiti, mappa (al clic) e modulo. --}}
 <x-layouts.associazione title="Contatti">
     <x-sito.titolo-pagina title="Contatti">
-        Scrivi a {{ $association->name }}: il messaggio arriva all'associazione e, per conoscenza, al {{ config('portale.cav.nome') }}.
+        Scrivi a {{ $association->name }}: il messaggio arriva all'associazione e, per conoscenza, al {{ testo('cav.nome') }}.
     </x-sito.titolo-pagina>
 
     <div class="contenitore grid gap-12 pb-20 sm:pb-28 lg:grid-cols-12">

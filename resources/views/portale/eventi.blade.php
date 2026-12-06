@@ -1,6 +1,6 @@
-<x-layouts.portale title="Eventi" description="Gli eventi e le notizie di tutte le associazioni di volontariato di Martina Franca.">
-    <x-sito.titolo-pagina title="Eventi della rete">
-        Incontri, raccolte e giornate in piazza organizzati dalle associazioni, con le notizie più recenti.
+<x-layouts.portale :title="testo('menu.eventi')" :description="testo('eventi.descrizione')">
+    <x-sito.titolo-pagina :title="testo('eventi.titolo')">
+        {{ testo('eventi.introduzione') }}
     </x-sito.titolo-pagina>
 
     <div class="contenitore pb-20 sm:pb-28">
@@ -21,7 +21,7 @@
 
         @if ($upcoming->isNotEmpty() && $archive->onFirstPage())
             <section class="mb-20">
-                <h2 class="t-h2 mb-10">In programma</h2>
+                <h2 class="t-h2 mb-10">{{ testo('eventi.in_programma') }}</h2>
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($upcoming as $post)
                         <x-sito.evento-scheda :post="$post" />
@@ -31,7 +31,7 @@
         @endif
 
         <section>
-            <h2 class="t-h3 mb-4">{{ $upcoming->isNotEmpty() ? 'Già passati e notizie' : 'Notizie ed eventi passati' }}</h2>
+            <h2 class="t-h3 mb-4">{{ $upcoming->isNotEmpty() ? testo('eventi.archivio') : testo('eventi.archivio_solo') }}</h2>
             <div class="righe">
             @forelse ($archive as $post)
                 <x-sito.evento-riga :post="$post" show-association />
@@ -40,7 +40,7 @@
                     @if ($term || $currentAssociation)
                         Nessun risultato con questi filtri. <a href="{{ route('eventi') }}" class="link">Togli i filtri</a>.
                     @else
-                        Ancora nessuna notizia pubblicata.
+                        {{ testo('eventi.vuoto') }}
                     @endif
                 </x-sito.vuoto>
             @endforelse

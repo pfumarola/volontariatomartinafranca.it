@@ -10,8 +10,8 @@
         <div class="contenitore flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="voce flex min-h-11 items-center gap-1.5 text-[#E9E6DF]">
                 <x-sito.icona name="indietro" :size="16" />
-                <span class="sm:hidden">{{ config('portale.nome') }}</span>
-                <span class="hidden sm:inline">{{ config('portale.nome') }} · {{ config('portale.luogo') }}</span>
+                <span class="sm:hidden">{{ testo('nome') }}</span>
+                <span class="hidden sm:inline">{{ testo('nome') }} · {{ testo('luogo') }}</span>
             </a>
             <a href="{{ route('associazioni') }}" class="voce flex min-h-11 items-center text-[#E9E6DF]">Tutte le associazioni</a>
         </div>
@@ -29,7 +29,7 @@
             </a>
         </x-slot:brand>
         <x-slot:extra>
-            <p class="text-sm text-grigio">Fa parte della rete <a href="{{ route('home') }}" class="link">{{ config('portale.nome') }}</a> di {{ config('portale.luogo') }}.</p>
+            <p class="text-sm text-grigio">Fa parte della rete <a href="{{ route('home') }}" class="link">{{ testo('nome') }}</a> di {{ testo('luogo') }}.</p>
         </x-slot:extra>
     </x-sito.intestazione>
 
@@ -53,7 +53,7 @@
             </ul>
         </div>
         <div class="contenitore"><div class="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-notte py-4 text-[0.8125rem]">
-            <span>Parte della rete <a href="{{ route('home') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ config('portale.nome') }} · {{ config('portale.luogo') }}</a>, coordinata dal {{ config('portale.cav.nome') }}</span>
+            <span>Parte della rete <a href="{{ route('home') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('nome') }} · {{ testo('luogo') }}</a>, coordinata dal {{ testo('cav.nome') }}</span>
             <a href="{{ route('privacy') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF] sm:ml-auto">Privacy</a>
             <a href="{{ url('gestione/'.$association->slug) }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Area associazione</a>
         </div></div>

@@ -7,6 +7,7 @@ use App\Http\Requests\ContactRequestForm;
 use App\Mail\ContactRequestReceived;
 use App\Models\Association;
 use App\Models\ContactRequest;
+use App\Support\TestiPortale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -78,7 +79,7 @@ class ContactRequestController extends Controller
     {
         $recipients = array_values(array_unique(array_filter([
             $contactRequest->association?->email,
-            config('associations.cav_email'),
+            TestiPortale::testo('cav.email') ?: config('associations.cav_email'),
         ])));
 
         if ($recipients === []) {

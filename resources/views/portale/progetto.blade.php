@@ -1,9 +1,10 @@
 {{--
-    Il testo originale arriva dalla migrazione (tabella portal_pages);
-    finché manca si mostra il riassunto provvisorio.
+    Il testo arriva dalla migrazione o dal pannello (tabella portal_pages);
+    finché manca si mostra il riassunto provvisorio. Titoli e pulsanti
+    sono in Testi del portale.
 --}}
-<x-layouts.portale title="Il progetto" description="Perché è nato il sito comune delle associazioni di volontariato di Martina Franca.">
-    <x-sito.titolo-pagina title="Un sito comune per le associazioni di Martina Franca" eyebrow="Il progetto" />
+<x-layouts.portale :title="testo('progetto.etichetta')" :description="testo('progetto.descrizione')">
+    <x-sito.titolo-pagina :title="testo('progetto.titolo')" :eyebrow="testo('progetto.etichetta')" />
 
     <div class="contenitore grid gap-14 pb-20 sm:pb-28 lg:grid-cols-12 lg:gap-12">
         <div class="testo text-lg lg:col-span-7">
@@ -19,10 +20,10 @@
         </div>
 
         <aside class="flex flex-col gap-3 self-start border-t border-inchiostro pt-6 lg:col-span-4 lg:col-start-9">
-            <p class="t-h3">Oggi la rete conta {{ $memberCount }} associazioni.</p>
+            <p class="t-h3">{{ testo('progetto.riquadro', ['associazioni' => \App\Support\TestiPortale::associazioni($memberCount)]) }}</p>
             <div class="mt-4 flex flex-col gap-3">
-                <a href="{{ route('moduli.volontario') }}" class="pulsante-pieno">Diventa volontario</a>
-                <a href="{{ route('associazioni') }}" class="pulsante-bordo">Conosci le associazioni</a>
+                <a href="{{ route('moduli.volontario') }}" class="pulsante-pieno">{{ testo('progetto.pulsante_volontario') }}</a>
+                <a href="{{ route('associazioni') }}" class="pulsante-bordo">{{ testo('progetto.pulsante_associazioni') }}</a>
             </div>
         </aside>
     </div>

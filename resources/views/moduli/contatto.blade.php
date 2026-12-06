@@ -1,10 +1,10 @@
 @if ($association)
     @include('associazione.contatti')
 @else
-    @php($cav = config('portale.cav'))
-    <x-layouts.portale title="Contatti">
-        <x-sito.titolo-pagina title="Contatti">
-            Per informazioni sulla rete, sul sito o sul volontariato in città scrivi al {{ $cav['nome'] }}.
+    @php($cav = collect(['nome', 'descrizione', 'sede', 'indirizzo', 'telefono', 'email'])->mapWithKeys(fn ($k) => [$k => testo('cav.'.$k)]))
+    <x-layouts.portale :title="testo('contatti.titolo')">
+        <x-sito.titolo-pagina :title="testo('contatti.titolo')">
+            {{ testo('contatti.introduzione') }}
         </x-sito.titolo-pagina>
 
         <div class="contenitore grid gap-14 pb-20 sm:pb-28 lg:grid-cols-12 lg:gap-12">
@@ -25,10 +25,10 @@
                     </ul>
                 </div>
                 <div>
-                    <h2 class="t-h3">{{ config('portale.csv.nome') }}</h2>
-                    <p class="mt-1 text-ardesia">{{ config('portale.csv.descrizione') }}, sostiene il progetto.</p>
-                    @if (config('portale.csv.sito'))
-                        <a href="{{ config('portale.csv.sito') }}" class="link mt-2 inline-flex min-h-11 items-center" rel="noopener">Sito del CSV</a>
+                    <h2 class="t-h3">{{ testo('csv.nome') }}</h2>
+                    <p class="mt-1 text-ardesia">{{ testo('contatti.csv') }}</p>
+                    @if (testo('csv.sito'))
+                        <a href="{{ testo('csv.sito') }}" class="link mt-2 inline-flex min-h-11 items-center" rel="noopener">{{ testo('contatti.csv_link') }}</a>
                     @endif
                 </div>
             </aside>

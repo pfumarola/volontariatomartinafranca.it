@@ -1,6 +1,6 @@
-<x-layouts.portale title="Le associazioni" description="Le associazioni di volontariato della rete di Martina Franca, divise per ambito.">
-    <x-sito.titolo-pagina title="Le associazioni">
-        {{ $total }} {{ $total === 1 ? 'associazione' : 'associazioni' }} con un proprio spazio sul sito. Scegli un ambito per restringere l'elenco.
+<x-layouts.portale :title="testo('associazioni.titolo')" :description="testo('associazioni.descrizione')">
+    <x-sito.titolo-pagina :title="testo('associazioni.titolo')">
+        {{ testo('associazioni.introduzione', ['associazioni' => \App\Support\TestiPortale::associazioni($total)]) }}
     </x-sito.titolo-pagina>
 
     <div class="contenitore pb-20 sm:pb-28">
@@ -18,13 +18,13 @@
                 @endforeach
             </div>
         @else
-            <x-sito.vuoto>Nessuna associazione in questo ambito, per ora. <a href="{{ route('associazioni') }}" class="link">Vedi tutte</a>.</x-sito.vuoto>
+            <x-sito.vuoto>{{ testo_html('associazioni.vuoto') }}</x-sito.vuoto>
         @endif
 
         <aside class="mt-16 grid gap-6 border-t border-inchiostro pt-10 sm:mt-24 lg:grid-cols-12 lg:items-end">
-            <p class="t-h3 lg:col-span-7">La tua associazione opera a Martina Franca e non è in elenco?</p>
+            <p class="t-h3 lg:col-span-7">{{ testo('associazioni.invito') }}</p>
             <div class="lg:col-span-4 lg:col-start-9 lg:justify-self-end">
-                <a href="{{ route('moduli.iscrizione-associazione') }}" class="pulsante-pieno w-full sm:w-auto">Iscrivi la tua associazione</a>
+                <a href="{{ route('moduli.iscrizione-associazione') }}" class="pulsante-pieno w-full sm:w-auto">{{ testo('associazioni.invito_pulsante') }}</a>
             </div>
         </aside>
     </div>
