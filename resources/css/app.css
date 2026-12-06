@@ -10,6 +10,23 @@
 @source '../**/*.js';
 
 @custom-variant no-js (.no-js &);
+/*
+ | Menu in riga da 1280 px; se voci e nome sono tanti (data-menu-largo,
+ | calcolato in intestazione.blade.php) solo da 1536 px, così non va a capo.
+ */
+@custom-variant desk {
+    [data-menu]:not([data-menu-largo]) & {
+        @media (width >= 80rem) {
+            @slot;
+        }
+    }
+    [data-menu][data-menu-largo] & {
+        @media (width >= 96rem) {
+            @slot;
+        }
+    }
+}
+
 @custom-variant puntatore (@media (hover: hover) and (pointer: fine));
 
 /*
@@ -503,9 +520,9 @@ html.menu-bloccato {
 }
 
 @media (min-width: 80rem) {
-    .menu-pannello,
-    .menu-aperto .menu-pannello,
-    .no-js .menu-pannello {
+    [data-menu]:not([data-menu-largo]) .menu-pannello,
+    [data-menu]:not([data-menu-largo]).menu-aperto .menu-pannello,
+    .no-js [data-menu]:not([data-menu-largo]) .menu-pannello {
         position: static;
         display: block;
         flex-basis: auto;
@@ -515,7 +532,25 @@ html.menu-bloccato {
         animation: none;
     }
 
-    .menu-pulsante {
+    [data-menu]:not([data-menu-largo]) .menu-pulsante {
+        display: none;
+    }
+}
+
+@media (min-width: 96rem) {
+    [data-menu][data-menu-largo] .menu-pannello,
+    [data-menu][data-menu-largo].menu-aperto .menu-pannello,
+    .no-js [data-menu][data-menu-largo] .menu-pannello {
+        position: static;
+        display: block;
+        flex-basis: auto;
+        overflow: visible;
+        background: transparent;
+        border: 0;
+        animation: none;
+    }
+
+    [data-menu][data-menu-largo] .menu-pulsante {
         display: none;
     }
 }

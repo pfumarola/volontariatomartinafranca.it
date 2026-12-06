@@ -26,7 +26,8 @@
                 @endif
                 @if (filled(strip_tags((string) $association->about)))
                     <a href="{{ $association->url('chi-siamo') }}" class="pulsante-bordo">Chi siamo</a>
-                @else
+                @elseif ($cover || ! $hasContacts)
+                    {{-- Senza foto i recapiti sono già accanto al nome. --}}
                     <a href="{{ $association->url('contatti') }}" class="pulsante-bordo">Dove trovarci</a>
                 @endif
             </div>
