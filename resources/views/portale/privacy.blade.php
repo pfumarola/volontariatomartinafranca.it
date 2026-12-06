@@ -1,5 +1,5 @@
-<x-layouts.portale title="Privacy">
-    <x-sito.titolo-pagina title="Informativa sulla privacy" />
+<x-layouts.portale :title="testo('privacy.link')">
+    <x-sito.titolo-pagina :title="testo('privacy.titolo')" />
 
     <div class="contenitore pb-20 sm:pb-28">
         <div class="testo">
@@ -7,8 +7,8 @@
             {{ \App\Support\TestoRicco::render($page->body) }}
             @else
             {{-- Testo provvisorio: l'informativa completa arriva dalla migrazione. --}}
-            <p>Titolare del trattamento: {{ config('portale.cav.nome') }} – {{ config('portale.cav.descrizione') }}.</p>
-            <p>I dati inviati con i moduli del sito (nome, email, telefono e messaggio) sono usati solo per rispondere alla richiesta e vengono inoltrati all'associazione scelta e al {{ config('portale.cav.nome') }}.</p>
+            <p>Titolare del trattamento: {{ testo('cav.nome') }} – {{ testo('cav.descrizione') }}.</p>
+            <p>I dati inviati con i moduli del sito (nome, email, telefono e messaggio) sono usati solo per rispondere alla richiesta e vengono inoltrati all'associazione scelta e al {{ testo('cav.nome') }}.</p>
             <p>Il sito non usa cookie di profilazione. I caratteri tipografici sono ospitati sul sito stesso e le mappe si aprono solo su richiesta, su OpenStreetMap.</p>
             <p><strong>[Testo completo dell'informativa da riportare dal sito attuale.]</strong></p>
             @endif

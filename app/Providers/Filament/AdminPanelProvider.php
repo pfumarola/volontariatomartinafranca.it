@@ -23,7 +23,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
  * Pannello del CAV (super admin): /admin
- * Gestione di associazioni, utenti e, in seguito, delle pagine del portale.
+ * Gestione di associazioni, utenti, testi e pagine del portale.
  */
 class AdminPanelProvider extends PanelProvider
 {

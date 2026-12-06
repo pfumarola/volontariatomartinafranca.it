@@ -1,12 +1,12 @@
-@php($cav = config('portale.cav'))
+@php($cav = collect(['nome', 'descrizione', 'sede', 'indirizzo', 'telefono', 'email', 'facebook'])->mapWithKeys(fn ($k) => [$k => testo('cav.'.$k)]))
 <footer class="su-scuro bg-inchiostro text-[0.9375rem] text-nebbia">
     <div class="contenitore grid gap-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
             <p class="flex items-center gap-3 font-display text-[1.75rem] leading-tight tracking-[-0.025em] text-white">
                 <x-sito.marchio class="text-white" :width="36" :height="36" />
-                {{ config('portale.nome') }}
+                {{ testo('nome') }}
             </p>
-            <p class="mt-3 max-w-[36ch]">Un progetto del {{ $cav['descrizione'] }} di Martina Franca con il sostegno del {{ config('portale.csv.nome') }}.</p>
+            <p class="mt-3 max-w-[36ch]">{{ testo('piede.descrizione') }}</p>
         </div>
 
         <div>
@@ -21,19 +21,19 @@
         </div>
 
         <div>
-            <h2 class="text-sm font-medium text-white">Il sito</h2>
+            <h2 class="text-sm font-medium text-white">{{ testo('piede.sito') }}</h2>
             <ul class="mt-3">
-                <li><a href="{{ route('associazioni') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Le associazioni</a></li>
-                <li><a href="{{ route('eventi') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Eventi della rete</a></li>
-                <li><a href="{{ route('moduli.volontario') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Diventa volontario</a></li>
-                <li><a href="{{ route('moduli.iscrizione-associazione') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Iscrivi la tua associazione</a></li>
+                <li><a href="{{ route('associazioni') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('associazioni.titolo') }}</a></li>
+                <li><a href="{{ route('eventi') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('eventi.titolo') }}</a></li>
+                <li><a href="{{ route('moduli.volontario') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('menu.pulsante') }}</a></li>
+                <li><a href="{{ route('moduli.iscrizione-associazione') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('associazioni.invito_pulsante') }}</a></li>
             </ul>
         </div>
 
         <div>
-            <h2 class="text-sm font-medium text-white">Con il sostegno di</h2>
+            <h2 class="text-sm font-medium text-white">{{ testo('piede.sostegno') }}</h2>
             <ul class="mt-3 space-y-1.5">
-                @foreach (config('portale.sostenitori') as $name)
+                @foreach (\App\Support\TestiPortale::righe('sostenitori') as $name)
                     <li>{{ $name }}</li>
                 @endforeach
             </ul>
@@ -42,7 +42,7 @@
 
     <div class="contenitore"><div class="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-notte py-4 text-[0.8125rem]">
         <span>© {{ now()->year }} {{ $cav['nome'] }}</span>
-        <a href="{{ route('privacy') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF] sm:ml-auto">Privacy</a>
-        <a href="{{ url('admin') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">Area riservata</a>
+        <a href="{{ route('privacy') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF] sm:ml-auto">{{ testo('privacy.link') }}</a>
+        <a href="{{ url('admin') }}" class="voce inline-flex min-h-11 items-center text-[#E9E6DF]">{{ testo('piede.area_riservata') }}</a>
     </div></div>
 </footer>

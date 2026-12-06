@@ -2,7 +2,7 @@
     'title' => null,
     'description' => null,
     'image' => null,
-    'siteName' => config('portale.nome').' · '.config('portale.luogo'),
+    'siteName' => testo('nome').' · '.testo('luogo'),
 ])
 @php
     $fullTitle = $title ? $title.' · '.$siteName : $siteName;

@@ -1,6 +1,6 @@
-<x-layouts.portale title="Iscrivi la tua associazione">
-    <x-sito.titolo-pagina title="Iscrivi la tua associazione">
-        La tua associazione opera a Martina Franca e vuole far parte della rete? Compila il modulo: il {{ config('portale.cav.nome') }} ti ricontatterà per attivare il vostro spazio sul sito.
+<x-layouts.portale :title="testo('iscrizione.titolo')">
+    <x-sito.titolo-pagina :title="testo('iscrizione.titolo')">
+        {{ testo('iscrizione.introduzione') }}
     </x-sito.titolo-pagina>
 
     <div class="contenitore pb-20 sm:pb-28">
